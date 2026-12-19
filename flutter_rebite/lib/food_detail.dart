@@ -1,3 +1,4 @@
+import 'app_theme.dart';
 import 'rebite_route_tracker.dart';
 import 'rebite_claimer_dashboard_map.dart';
 import 'package:flutter/material.dart';
@@ -22,14 +23,14 @@ class FoodDetail extends StatelessWidget {
           },
         ),
         title: Text('Detail Makanan #${id ?? 1}'),
-        backgroundColor: const Color(0xFF2C5745),
-        foregroundColor: const Color(0xFFEBE3A7),
+        backgroundColor: AppColors.brunswick,
+        foregroundColor: AppColors.vanilla,
       ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.restaurant_rounded, size: 64, color: Color(0xFF2C5745)),
+            const Icon(Icons.restaurant_rounded, size: 64, color: AppColors.brunswick),
             const SizedBox(height: 16),
             Text(
               'Detail Makanan #${id ?? 1}',

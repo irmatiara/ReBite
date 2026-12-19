@@ -1,30 +1,16 @@
+import 'app_theme.dart';
 import 'rebite_claimer_dashboard_map.dart';
 import 'rebite_restaurant_dashboard.dart';
 import 'rebite_route_tracker.dart';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'rebite_partner_login.dart' show RebitePartnerLoginPage;
 import 'session_storage.dart';
 import 'rebite_partner_claimer_signup.dart' show RebitePartnerClaimerSignupPage;
 
-
-
-// ============================================================================
-// 1. PALET WARNA RESMI REBITE (Sesuai rebite_professional_login_page.html)
-// ============================================================================
-const Color kDarkBrown = Color(0xFF2E2910);
-const Color kBrunswick = Color(0xFF2C5745);
-const Color kBrunswickDark = Color(0xFF1E3F32);
-const Color kVanilla = Color(0xFFEBE3A7);
-const Color kTangerine = Color(0xFFEB7D00);
-const Color kBgLight = Color(0xFFF7F5EB);
-const Color kWhite = Color(0xFFFFFFFF);
-const Color kMuted = Color(0xFF736E58);
-const Color kBorder = Color(0xFFD1C9A0);
-
-// ============================================================================
 // ENTRY POINT MANDIRI (Dapat dijalankan langsung secara terisolasi)
-// ============================================================================
 void main() {
   runApp(const RebiteLoginApp());
 }
@@ -52,9 +38,7 @@ class RebiteLoginApp extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // 1. STRUKTUR APLIKASI: StatelessWidget & Scaffold
-// ============================================================================
 class RebiteLoginPage extends StatelessWidget {
   const RebiteLoginPage({super.key});
 
@@ -82,8 +66,12 @@ class RebiteLoginPage extends StatelessWidget {
                 height: isDesktop && !isLandscape ? 900 : double.infinity,
                 decoration: BoxDecoration(
                   color: kBgLight,
-                  borderRadius: isDesktop ? BorderRadius.circular(32) : BorderRadius.zero,
-                  border: isDesktop ? Border.all(color: kBorder, width: 1.2) : null,
+                  borderRadius: isDesktop
+                      ? BorderRadius.circular(32)
+                      : BorderRadius.zero,
+                  border: isDesktop
+                      ? Border.all(color: kBorder, width: 1.2)
+                      : null,
                   boxShadow: isDesktop
                       ? const [
                           BoxShadow(
@@ -95,7 +83,9 @@ class RebiteLoginPage extends StatelessWidget {
                       : null,
                 ),
                 child: ClipRRect(
-                  borderRadius: isDesktop ? BorderRadius.circular(32) : BorderRadius.zero,
+                  borderRadius: isDesktop
+                      ? BorderRadius.circular(32)
+                      : BorderRadius.zero,
                   // 3. Multi-Child Widget: Stack (Dekorasi Ambient & Konten)
                   child: const Stack(
                     children: [
@@ -137,9 +127,7 @@ class RebiteLoginPage extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // KONTEN FORM LOGIN (StatefulWidget untuk Interaksi & Validasi Akun Default)
-// ============================================================================
 class RebiteLoginFormView extends StatefulWidget {
   const RebiteLoginFormView({super.key});
 
@@ -153,8 +141,12 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
   static const String kDefaultPassword = '12345678';
 
   // Controller untuk Form Input
-  final TextEditingController _emailController = TextEditingController(text: kDefaultEmail);
-  final TextEditingController _passwordController = TextEditingController(text: kDefaultPassword);
+  final TextEditingController _emailController = TextEditingController(
+    text: kDefaultEmail,
+  );
+  final TextEditingController _passwordController = TextEditingController(
+    text: kDefaultPassword,
+  );
 
   // State
   String _selectedRole = 'claimer'; // 'claimer' atau 'resto'
@@ -183,7 +175,10 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         content: Text(
           'Akun default admin@rebite.com berhasil diisi!',
-          style: GoogleFonts.plusJakartaSans(color: kVanilla, fontWeight: FontWeight.w600),
+          style: GoogleFonts.plusJakartaSans(
+            color: kVanilla,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         duration: const Duration(seconds: 2),
       ),
@@ -203,7 +198,8 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
     }
 
     // Validasi akun (mendukung default & session storage)
-    final isAuthValid = RebiteAuthSession.validateLogin(email, password, role: 'claimer') ||
+    final isAuthValid =
+        RebiteAuthSession.validateLogin(email, password, role: 'claimer') ||
         (email == kDefaultEmail && password == kDefaultPassword);
 
     if (isAuthValid) {
@@ -214,13 +210,11 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
       final destWidget = _selectedRole == 'resto'
           ? const RebiteRestaurantDashboard()
           : const RebiteClaimerDashboardMap();
-      Navigator.push(
-        context,
-        RebiteRouteTracker.createPageRoute(destWidget),
-      );
+      Navigator.push(context, RebiteRouteTracker.createPageRoute(destWidget));
     } else {
       setState(() {
-        _errorMessage = 'Email atau kata sandi salah!\nGunakan: $kDefaultEmail / $kDefaultPassword';
+        _errorMessage =
+            'Email atau kata sandi salah!\nGunakan: $kDefaultEmail / $kDefaultPassword';
       });
     }
   }
@@ -237,10 +231,15 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
         SnackBar(
           backgroundColor: kDarkBrown,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           content: Text(
             'Beralih ke Portal Mitra Restoran...',
-            style: GoogleFonts.plusJakartaSans(color: kVanilla, fontWeight: FontWeight.w600),
+            style: GoogleFonts.plusJakartaSans(
+              color: kVanilla,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           duration: const Duration(milliseconds: 1500),
         ),
@@ -278,10 +277,7 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
             alignment: Alignment.bottomCenter,
             children: [
               const LoginHeroBanner(),
-              const Positioned(
-                bottom: -46,
-                child: BrandLogoAvatar(),
-              ),
+              const Positioned(bottom: -46, child: BrandLogoAvatar()),
             ],
           ),
 
@@ -311,7 +307,10 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
                 if (_errorMessage != null)
                   Container(
                     margin: const EdgeInsets.only(bottom: 14),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFECEB),
                       borderRadius: BorderRadius.circular(12),
@@ -319,7 +318,11 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.error_outline_rounded, color: Color(0xFFD32F2F), size: 20),
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: Color(0xFFD32F2F),
+                          size: 20,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -355,7 +358,9 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
                   prefixIcon: Icons.lock_outline_rounded,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
                       color: kMuted,
                       size: 20,
                     ),
@@ -396,7 +401,11 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
                               ),
                             ),
                             child: _rememberMe
-                                ? const Icon(Icons.check, size: 14, color: kVanilla)
+                                ? const Icon(
+                                    Icons.check,
+                                    size: 14,
+                                    color: kVanilla,
+                                  )
                                 : null,
                           ),
                           const SizedBox(width: 8),
@@ -420,7 +429,9 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
                             backgroundColor: kDarkBrown,
                             content: Text(
                               'Fitur reset sandi: Tautan telah dikirimkan ke email terdaftar.',
-                              style: GoogleFonts.plusJakartaSans(color: kVanilla),
+                              style: GoogleFonts.plusJakartaSans(
+                                color: kVanilla,
+                              ),
                             ),
                           ),
                         );
@@ -500,7 +511,9 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
                             onTap: () {
                               RebiteRouteTracker.push(
                                 context,
-                                const RebitePartnerClaimerSignupPage(initialRole: 'claimer'),
+                                const RebitePartnerClaimerSignupPage(
+                                  initialRole: 'claimer',
+                                ),
                                 routeName: AppRoutes.claimerSignup,
                               );
                             },
@@ -530,9 +543,7 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
   }
 }
 
-// ============================================================================
 // 2 & 3. REUSABLE WIDGETS: HERO BANNER HEADER
-// ============================================================================
 class LoginHeroBanner extends StatelessWidget {
   const LoginHeroBanner({super.key});
 
@@ -551,11 +562,7 @@ class LoginHeroBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFF28B1A),
-            kTangerine,
-            Color(0xFFD66F00),
-          ],
+          colors: [Color(0xFFF28B1A), kTangerine, Color(0xFFD66F00)],
         ),
       ),
       child: Column(
@@ -572,7 +579,11 @@ class LoginHeroBanner extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.volunteer_activism_rounded, size: 14, color: kVanilla),
+                  const Icon(
+                    Icons.volunteer_activism_rounded,
+                    size: 14,
+                    color: kVanilla,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'FOOD RESCUE PLATFORM',
@@ -620,9 +631,7 @@ class LoginHeroBanner extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // 2. REUSABLE WIDGET: BRAND LOGO AVATAR (Ukuran Asli 92x92 Sesuai Desain HTML)
-// ============================================================================
 class BrandLogoAvatar extends StatelessWidget {
   const BrandLogoAvatar({super.key});
 
@@ -665,9 +674,7 @@ class BrandLogoAvatar extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // REUSABLE WIDGET: WELCOME HEADER SECTION (Ukuran Asli Sesuai Desain HTML)
-// ============================================================================
 class WelcomeHeaderSection extends StatelessWidget {
   const WelcomeHeaderSection({super.key});
 
@@ -701,9 +708,7 @@ class WelcomeHeaderSection extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // 2. REUSABLE WIDGET: ROLE SWITCHER PILL (Claimer vs Mitra Restoran)
-// ============================================================================
 class RoleSwitcherPill extends StatelessWidget {
   final String selectedRole;
   final ValueChanged<String> onRoleChanged;
@@ -818,9 +823,7 @@ class RoleSwitcherPill extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // 2. REUSABLE WIDGET: CUSTOM INPUT FIELD
-// ============================================================================
 class CustomInputField extends StatelessWidget {
   final String label;
   final String hintText;
@@ -888,7 +891,10 @@ class CustomInputField extends StatelessWidget {
               prefixIcon: Icon(prefixIcon, color: kMuted, size: 21),
               suffixIcon: suffixIcon,
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
             ),
           ),
         ),
@@ -897,9 +903,7 @@ class CustomInputField extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // REUSABLE WIDGET: DEFAULT ACCOUNT QUICK BAR (Bantuan Akun Default 1 Baris)
-// ============================================================================
 class DefaultAccountQuickBar extends StatelessWidget {
   final VoidCallback onAutoFill;
 
@@ -937,9 +941,7 @@ class DefaultAccountQuickBar extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // DEKORASI AMBIENT BLOB
-// ============================================================================
 class _AmbientDecorBlob extends StatelessWidget {
   final double size;
   final Color color;
@@ -953,20 +955,13 @@ class _AmbientDecorBlob extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            color,
-            color.withValues(alpha: 0.0),
-          ],
-        ),
+        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0.0)]),
       ),
     );
   }
 }
 
-// ============================================================================
 // 6. HALAMAN DESTINASI LOGIN SUKSES (Menggunakan Navigator.push)
-// ============================================================================
 class LoginSuccessDestinationPage extends StatelessWidget {
   final String role;
   final String userEmail;
@@ -1037,7 +1032,10 @@ class LoginSuccessDestinationPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: kVanilla.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(10),
@@ -1063,7 +1061,9 @@ class LoginSuccessDestinationPage extends StatelessWidget {
                       icon: const Icon(Icons.logout_rounded, size: 18),
                       label: Text(
                         'Keluar / Kembali ke Login',
-                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: kBrunswick,
@@ -1085,9 +1085,7 @@ class LoginSuccessDestinationPage extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // HALAMAN DESTINASI DAFTAR BARU (Placeholder)
-// ============================================================================
 class SimpleRegisterPlaceholder extends StatelessWidget {
   const SimpleRegisterPlaceholder({super.key});
 
@@ -1117,7 +1115,11 @@ class SimpleRegisterPlaceholder extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.person_add_alt_1_rounded, size: 64, color: kBrunswick),
+              const Icon(
+                Icons.person_add_alt_1_rounded,
+                size: 64,
+                color: kBrunswick,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Registrasi Pengguna Baru',

@@ -1,8 +1,3 @@
-// ============================================================================
-// SESSION STORAGE SERVICE (Penyimpanan Terpadu In-Memory & Persistent Storage)
-// Data dan sesi halaman tetap tersimpan meskipun browser / aplikasi di-refresh.
-// ============================================================================
-
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';

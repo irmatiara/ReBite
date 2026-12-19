@@ -1,3 +1,4 @@
+import 'app_theme.dart';
 import 'package:flutter/material.dart';
 
 import 'claim_history.dart';
@@ -9,16 +10,7 @@ import 'rebite_route_tracker.dart';
 // ============================================================
 // 1. PALET WARNA
 // ============================================================
-const Color kDarkBrown = Color(0xFF2E2910);
-const Color kBrunswick = Color(0xFF2C5745);
-const Color kBrunswickDark = Color(0xFF1E3F32);
-const Color kVanilla = Color(0xFFEBE3A7);
-const Color kVanillaSoft = Color(0xFFFAF7E8);
-const Color kTangerine = Color(0xFFEB7D00);
-const Color kBgLight = Color(0xFFF7F5EB);
-const Color kMuted = Color(0xFF736E58);
-const Color kBorder = Color(0xFFD1C9A0);
-const Color kRedAlert = Color(0xFFDC2626);
+// Menggunakan style terpadu dari app_theme.dart
 
 // ============================================================
 // 2. MODEL DATA

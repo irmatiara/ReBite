@@ -1,3 +1,4 @@
+import 'app_theme.dart';
 import 'rebite_claimer_dashboard_map.dart';
 import 'rebite_restaurant_dashboard.dart';
 import 'package:flutter/material.dart';
@@ -10,23 +11,19 @@ import 'rebite_login.dart' show RebiteLoginPage;
 import 'rebite_partner_login.dart' show RebitePartnerLoginPage;
 import 'rebite_onboarding.dart' show RebiteOnboarding;
 
-// ============================================================================
 // 4. TEMA DAN PALET WARNA RESMI REBITE (Sesuai rebite_partner_claimer_signup.html)
-// ============================================================================
-const Color _kDarkBrown     = Color(0xFF2E2910); // --c-dark-brown: #2E2910
-const Color _kBrunswick     = Color(0xFF2C5745); // --c-brunswick: #2C5745
-const Color _kBrunswickDark = Color(0xFF1E3F32); // --c-brunswick-dark: #1E3F32
-const Color _kTangerine     = Color(0xFFEB7D00); // --c-tangerine: #EB7D00
-const Color _kVanilla       = Color(0xFFEBE3A7); // --c-vanilla: #EBE3A7
-const Color _kVanillaSoft   = Color(0xFFFAF7E8); // --c-vanilla-soft: #FAF7E8
-const Color _kBgLight       = Color(0xFFF7F5EB); // --c-bg-light: #F7F5EB
-const Color _kWhite         = Color(0xFFFFFFFF); // --c-white: #FFFFFF
-const Color _kTextMuted     = Color(0xFF6B654C); // --c-text-muted: #6B654C
-const Color _kBorder        = Color(0xFFD8D0A8); // --c-border: #D8D0A8
+const Color _kDarkBrown = AppColors.darkBrown;
+const Color _kBrunswick = AppColors.brunswick;
+const Color _kBrunswickDark = AppColors.brunswickDark;
+const Color _kTangerine = AppColors.tangerine;
+const Color _kVanilla = AppColors.vanilla;
+const Color _kVanillaSoft = AppColors.vanillaSoft;
+const Color _kBgLight = AppColors.bgLight;
+const Color _kWhite = AppColors.white;
+const Color _kTextMuted = AppColors.textMuted;
+const Color _kBorder = AppColors.borderAlt;
 
-// ============================================================================
 // ENTRY POINT MANDIRI (Dapat Dijalankan Terpisah)
-// ============================================================================
 void main() {
   runApp(const RebiteSignupApp());
 }
@@ -57,9 +54,7 @@ class RebiteSignupApp extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // ALIAS KEMUDAHAN NAVIGASI: KHUSUS REGISTER MITRA & KHUSUS REGISTER CLAIMER
-// ============================================================================
 class RebitePartnerSignupPage extends StatelessWidget {
   const RebitePartnerSignupPage({super.key});
 
@@ -78,9 +73,7 @@ class RebiteClaimerSignupPage extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // 1. STRUKTUR APLIKASI: StatelessWidget & Scaffold
-// ============================================================================
 class RebitePartnerClaimerSignupPage extends StatelessWidget {
   final String initialRole;
 
@@ -164,9 +157,7 @@ class RebitePartnerClaimerSignupPage extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // FORM UTAMA PENDAFTARAN DENGAN INTEGRASI SESSION STORAGE
-// ============================================================================
 class PartnerClaimerSignupFormView extends StatefulWidget {
   final String initialRole;
 
@@ -808,9 +799,7 @@ class _PartnerClaimerSignupFormViewState extends State<PartnerClaimerSignupFormV
   }
 }
 
-// ============================================================================
 // SUB-WIDGETS SESUAI DESAIN HTML
-// ============================================================================
 
 /// Hero Header Banner
 class _SignupHeroBanner extends StatelessWidget {

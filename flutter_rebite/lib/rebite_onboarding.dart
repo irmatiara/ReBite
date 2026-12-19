@@ -1,26 +1,11 @@
+import 'app_theme.dart';
 import 'rebite_route_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'rebite_login.dart';
 import 'rebite_partner_claimer_signup.dart';
 
-// ============================================================================
-// 1. PALET WARNA RESMI REBITE (Sesuai file rebite_onboarding.html)
-// ============================================================================
-const Color kDarkBrown = Color(0xFF2E2910);
-const Color kBrunswick = Color(0xFF2C5745);
-const Color kBrunswickDark = Color(0xFF1E3F32);
-const Color kVanilla = Color(0xFFEBE3A7);
-const Color kVanillaSoft = Color(0xFFFAF7E8);
-const Color kTangerine = Color(0xFFEB7D00);
-const Color kBgLight = Color(0xFFF7F5EB);
-const Color kWhite = Color(0xFFFFFFFF);
-const Color kMuted = Color(0xFF736E58);
-const Color kBorder = Color(0xFFD1C9A0);
-
-// ============================================================================
 // 2. HALAMAN UTAMA ONBOARDING (Single File)
-// ============================================================================
 class RebiteOnboarding extends StatefulWidget {
   const RebiteOnboarding({super.key});
 
@@ -296,9 +281,7 @@ class _RebiteOnboardingState extends State<RebiteOnboarding> {
   }
 }
 
-// ============================================================================
 // 3. MODEL DATA & REUSABLE WIDGETS (StatelessWidget)
-// ============================================================================
 
 /// Model Data Konten Slide
 class OnboardingSlideItemModel {

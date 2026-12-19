@@ -1,3 +1,4 @@
+import 'app_theme.dart';
 import 'rebite_route_tracker.dart';
 import 'sidejob_missions.dart';
 import 'package:flutter/material.dart';
@@ -20,14 +21,14 @@ class SidejobRegister extends StatelessWidget {
           },
         ),
         title: const Text('Daftar Relawan Sidejob'),
-        backgroundColor: const Color(0xFF2C5745),
-        foregroundColor: const Color(0xFFEBE3A7),
+        backgroundColor: AppColors.brunswick,
+        foregroundColor: AppColors.vanilla,
       ),
       body: const Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.two_wheeler_rounded, size: 64, color: Color(0xFFEB7D00)),
+            Icon(Icons.two_wheeler_rounded, size: 64, color: AppColors.tangerine),
             SizedBox(height: 16),
             Text(
               'Pendaftaran Relawan Kurir Sidejob',

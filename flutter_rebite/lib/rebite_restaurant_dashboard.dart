@@ -1,3 +1,4 @@
+import 'app_theme.dart';
 
 import 'package:flutter/material.dart';
 
@@ -5,17 +6,17 @@ import 'package:flutter/material.dart';
 // WARNA REBITE
 // ============================================================
 
-const Color _rDarkBrown = Color(0xFF2E2910);
-const Color _rBrunswick = Color(0xFF2C5745);
-const Color _rVanilla = Color(0xFFEBE3A7);
-const Color _rVanillaSoft = Color(0xFFFAF7E8);
-const Color _rTangerine = Color(0xFFEB7D00);
-const Color _rBackground = Color(0xFFF7F5EB);
-const Color _rWhite = Color(0xFFFFFFFF);
-const Color _rMuted = Color(0xFF736E58);
-const Color _rBorder = Color(0xFFD1C9A0);
-const Color _rGreenStatus = Color(0xFF16A34A);
-const Color _rRed = Color(0xFFDC2626);
+const Color _rDarkBrown = AppColors.darkBrown;
+const Color _rBrunswick = AppColors.brunswick;
+const Color _rVanilla = AppColors.vanilla;
+const Color _rVanillaSoft = AppColors.vanillaSoft;
+const Color _rTangerine = AppColors.tangerine;
+const Color _rBackground = AppColors.bgLight;
+const Color _rWhite = AppColors.white;
+const Color _rMuted = AppColors.muted;
+const Color _rBorder = AppColors.border;
+const Color _rGreenStatus = AppColors.greenStatus;
+const Color _rRed = AppColors.red;
 
 // ============================================================
 // DASHBOARD RESTO

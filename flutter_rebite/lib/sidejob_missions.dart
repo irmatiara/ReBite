@@ -1,3 +1,4 @@
+import 'app_theme.dart';
 import 'rebite_route_tracker.dart';
 // File: lib/sidejob_missions.dart
 // Halaman Misi Sidejob & Delivery — Front-End only.
@@ -13,13 +14,13 @@ import 'sidejob_register.dart';
 // ============================================================
 // 1. PALET WARNA
 // ============================================================
-const Color _kDarkBrown = Color(0xFF2E2910);
-const Color _kBrunswick = Color(0xFF2C5745);
-const Color _kVanilla = Color(0xFFEBE3A7);
-const Color _kTangerine = Color(0xFFEB7D00);
-const Color _kBgLight = Color(0xFFF7F5EB);
-const Color _kMuted = Color(0xFF736E58);
-const Color _kBorder = Color(0xFFD1C9A0);
+const Color _kDarkBrown = AppColors.darkBrown;
+const Color _kBrunswick = AppColors.brunswick;
+const Color _kVanilla = AppColors.vanilla;
+const Color _kTangerine = AppColors.tangerine;
+const Color _kBgLight = AppColors.bgLight;
+const Color _kMuted = AppColors.muted;
+const Color _kBorder = AppColors.border;
 
 // ============================================================
 // 2. MODEL DATA

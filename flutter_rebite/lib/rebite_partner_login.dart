@@ -1,3 +1,4 @@
+import 'app_theme.dart';
 import 'rebite_restaurant_dashboard.dart';
 import 'rebite_route_tracker.dart';
 import 'package:flutter/material.dart';
@@ -8,25 +9,19 @@ import 'rebite_partner_claimer_signup.dart' show RebitePartnerClaimerSignupPage;
 import 'rebite_login.dart' show RebiteLoginPage;
 import 'rebite_onboarding.dart' show RebiteOnboarding;
 
-// ============================================================================
-// 4. TEMA DAN DESAIN (Material Design 3 & Palet Warna rebite_partner_login.html)
-// ============================================================================
-const Color _kDarkBrown     = Color(0xFF2E2910); // --c-dark-brown: #2E2910
-const Color _kBrunswick     = Color(0xFF2C5745); // --c-brunswick: #2C5745
-const Color _kBrunswickDark = Color(0xFF1E3F32); // --c-brunswick-dark: #1E3F32
-const Color _kTangerine     = Color(0xFFEB7D00); // --c-tangerine: #EB7D00
-const Color _kTangerineHover= Color(0xFFD47000); // --c-tangerine-hover: #D47000
-const Color _kVanilla       = Color(0xFFEBE3A7); // --c-vanilla: #EBE3A7
-const Color _kVanillaSoft   = Color(0xFFFAF7E8); // --c-vanilla-soft: #FAF7E8
-const Color _kBgLight       = Color(0xFFF7F5EB); // --c-bg-light: #F7F5EB
-const Color _kWhite         = Color(0xFFFFFFFF); // --c-white: #FFFFFF
-const Color _kTextMuted     = Color(0xFF6B654C); // --c-text-muted: #6B654C
-const Color _kBorder        = Color(0xFFD8D0A8); // --c-border: #D8D0A8
-const Color _kBorderFocus   = Color(0xFFEB7D00); // --c-border-focus: #EB7D00
+const Color _kDarkBrown = AppColors.darkBrown;
+const Color _kBrunswick = AppColors.brunswick;
+const Color _kBrunswickDark = AppColors.brunswickDark;
+const Color _kTangerine = AppColors.tangerine;
+const Color _kTangerineHover = AppColors.tangerineHover;
+const Color _kVanilla = AppColors.vanilla;
+const Color _kVanillaSoft = AppColors.vanillaSoft;
+const Color _kBgLight = AppColors.bgLight;
+const Color _kWhite = AppColors.white;
+const Color _kTextMuted = AppColors.textMuted;
+const Color _kBorder = AppColors.borderAlt;
+const Color _kBorderFocus = AppColors.borderFocus;
 
-// ============================================================================
-// ENTRY POINT MANDIRI (Dapat Dijalankan Terpisah)
-// ============================================================================
 void main() {
   runApp(const RebitePartnerLoginApp());
 }
@@ -56,9 +51,6 @@ class RebitePartnerLoginApp extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// 1. STRUKTUR APLIKASI: StatelessWidget & Scaffold
-// ============================================================================
 class RebitePartnerLoginPage extends StatelessWidget {
   const RebitePartnerLoginPage({super.key});
 
@@ -141,9 +133,7 @@ class RebitePartnerLoginPage extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// KONTEN FORM LOGIN MITRA RESTORAN (StatefulWidget untuk Logika & Validasi)
-// ============================================================================
+// Form Login Mitra
 class PartnerLoginFormView extends StatefulWidget {
   const PartnerLoginFormView({super.key});
 
@@ -574,9 +564,7 @@ class _PartnerLoginFormViewState extends State<PartnerLoginFormView> {
   }
 }
 
-// ============================================================================
 // 2 & 3. REUSABLE WIDGET: HERO BANNER HEADER (.hero-banner)
-// ============================================================================
 class PartnerHeroBanner extends StatelessWidget {
   const PartnerHeroBanner({super.key});
 
@@ -660,9 +648,7 @@ class PartnerHeroBanner extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// 2. REUSABLE WIDGET: BRAND LOGO AVATAR (.logo-wrapper)
-// ============================================================================
+// BRAND LOGO AVATAR (.logo-wrapper)
 class PartnerBrandLogoAvatar extends StatelessWidget {
   final VoidCallback onTapLogo;
 
@@ -710,9 +696,7 @@ class PartnerBrandLogoAvatar extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// 2. REUSABLE WIDGET: WELCOME HEADER (.welcome-head)
-// ============================================================================
+// WELCOME HEADER (.welcome-head)
 class PartnerWelcomeHeader extends StatelessWidget {
   const PartnerWelcomeHeader({super.key});
 
@@ -746,9 +730,7 @@ class PartnerWelcomeHeader extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// 2. REUSABLE WIDGET: ROLE SWITCHER PILL (.role-switch-container)
-// ============================================================================
+// ROLE SWITCHER PILL (.role-switch-container)
 class PartnerRoleSwitcherPill extends StatelessWidget {
   final String selectedRole;
   final ValueChanged<String> onRoleChanged;
@@ -863,10 +845,8 @@ class PartnerRoleSwitcherPill extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // 3. MULTI-CHILD WIDGET: CAROUSEL FITUR UNGGULAN MITRA RESTORAN
 // (Sesuai .merchant-features-box pada rebite_partner_login.html)
-// ============================================================================
 class PartnerFeatureCarousel extends StatefulWidget {
   final String selectedRole;
 
@@ -1018,9 +998,7 @@ class _PartnerFeatureCarouselState extends State<PartnerFeatureCarousel> {
   }
 }
 
-// ============================================================================
-// 2. REUSABLE WIDGET: PARTNER INPUT FIELD (.form-group & .input-field)
-// ============================================================================
+// PARTNER INPUT FIELD (.form-group & .input-field)
 class PartnerInputField extends StatelessWidget {
   final String label;
   final String hintText;
@@ -1103,9 +1081,7 @@ class PartnerInputField extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // REUSABLE WIDGET: CHECKBOX KUSTOM (.custom-checkbox)
-// ============================================================================
 class PartnerCustomCheckbox extends StatelessWidget {
   final bool isChecked;
 
@@ -1131,9 +1107,7 @@ class PartnerCustomCheckbox extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // REUSABLE WIDGET: BARIS CEPAT AKUN DEFAULT MITRA RESTORAN
-// ============================================================================
 class PartnerAccountQuickBar extends StatelessWidget {
   final VoidCallback onAutoFill;
 
@@ -1173,9 +1147,7 @@ class PartnerAccountQuickBar extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // DEKORASI AMBIENT BLOB (.bg-blob-top & .bg-blob-bottom)
-// ============================================================================
 class _AmbientDecorBlob extends StatelessWidget {
   final double size;
   final Color color;
@@ -1197,9 +1169,7 @@ class _AmbientDecorBlob extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // 6. HALAMAN SETELAH LOGIN RESTORAN (Halaman Kosong dengan Button Kembali)
-// ============================================================================
 class PartnerLoginSuccessPage extends StatelessWidget {
   final String? role;
   final String? userEmail;
@@ -1258,9 +1228,7 @@ class PartnerLoginSuccessPage extends StatelessWidget {
   }
 }
 
-// ============================================================================
 // HALAMAN DESTINASI REGISTRASI MITRA BARU (Placeholder dengan Button Kembali)
-// ============================================================================
 class PartnerRegisterPage extends StatelessWidget {
   const PartnerRegisterPage({super.key});
 
