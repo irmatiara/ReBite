@@ -1,16 +1,16 @@
-import 'app_theme.dart';
-import 'rebite_claimer_dashboard_map.dart';
-import 'rebite_restaurant_dashboard.dart';
-import 'rebite_route_tracker.dart';
-
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
-import 'rebite_partner_login.dart' show RebitePartnerLoginPage;
+import 'app_theme.dart';
+import 'main.dart';
+import 'rebite_claimer_dashboard_map.dart';
+import 'rebite_onboarding.dart';
+import 'rebite_partner_claimer_signup.dart';
+import 'rebite_partner_login.dart';
+import 'rebite_route_tracker.dart';
 import 'session_storage.dart';
-import 'rebite_partner_claimer_signup.dart' show RebitePartnerClaimerSignupPage;
 
-// ENTRY POINT MANDIRI (Dapat dijalankan langsung secara terisolasi)
 void main() {
   runApp(const RebiteLoginApp());
 }
@@ -20,139 +20,38 @@ class RebiteLoginApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ReBite — Login Claimer',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: kBgLight,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: kBrunswick,
-          primary: kBrunswick,
-          secondary: kTangerine,
-        ),
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(),
+    return RebiteMultiProviderScope(
+      child: MaterialApp(
+        title: 'ReBite — Login Claimer',
+        debugShowCheckedModeBanner: false,
+        theme: appThemeData,
+        home: const RebiteLoginPage(),
       ),
-      home: const RebiteLoginPage(),
     );
   }
 }
 
-// 1. STRUKTUR APLIKASI: StatelessWidget & Scaffold
-class RebiteLoginPage extends StatelessWidget {
+// ============================================================================
+// HALAMAN LOGIN CLAIMER
+// ============================================================================
+class RebiteLoginPage extends StatefulWidget {
   const RebiteLoginPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // 5. Responsive Design: MediaQuery & Orientation
-    final mediaQuery = MediaQuery.of(context);
-    final orientation = mediaQuery.orientation;
+  State<RebiteLoginPage> createState() => _RebiteLoginPageState();
+}
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFE2DFD2), // Latar luar kanvas
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        // 5. Responsive Design: LayoutBuilder
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isDesktop = constraints.maxWidth > 520;
-            final isLandscape = orientation == Orientation.landscape;
+class _RebiteLoginPageState extends State<RebiteLoginPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
-            // 3. Single-Child Widget: Center & Container (Frame App 440px)
-            return Center(
-              child: Container(
-                width: isDesktop ? 440 : double.infinity,
-                height: isDesktop && !isLandscape ? 900 : double.infinity,
-                decoration: BoxDecoration(
-                  color: kBgLight,
-                  borderRadius: isDesktop
-                      ? BorderRadius.circular(32)
-                      : BorderRadius.zero,
-                  border: isDesktop
-                      ? Border.all(color: kBorder, width: 1.2)
-                      : null,
-                  boxShadow: isDesktop
-                      ? const [
-                          BoxShadow(
-                            color: Color(0x222E2910),
-                            blurRadius: 40,
-                            offset: Offset(0, 16),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: ClipRRect(
-                  borderRadius: isDesktop
-                      ? BorderRadius.circular(32)
-                      : BorderRadius.zero,
-                  // 3. Multi-Child Widget: Stack (Dekorasi Ambient & Konten)
-                  child: const Stack(
-                    children: [
-                      // Dekorasi Blob Ambient Latar Belakang
-                      IgnorePointer(
-                        child: Stack(
-                          children: [
-                            Positioned(
-                              top: -100,
-                              right: -80,
-                              child: _AmbientDecorBlob(
-                                size: 340,
-                                color: Color(0x22EB7D00),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: -120,
-                              left: -100,
-                              child: _AmbientDecorBlob(
-                                size: 360,
-                                color: Color(0x1C2C5745),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Konten Form Interaktif Login
-                      RebiteLoginFormView(),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
+  void _fillDefaultAccount() {
+    _emailController.text = RebiteAuthSession.defaultClaimerEmail;
+    _passwordController.text = RebiteAuthSession.defaultClaimerPassword;
+    context.read<AuthProvider>().clearError();
+    showRebiteSnackBar(context, 'Akun default Claimer berhasil diisi.');
   }
-}
-
-// KONTEN FORM LOGIN (StatefulWidget untuk Interaksi & Validasi Akun Default)
-class RebiteLoginFormView extends StatefulWidget {
-  const RebiteLoginFormView({super.key});
-
-  @override
-  State<RebiteLoginFormView> createState() => _RebiteLoginFormViewState();
-}
-
-class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
-  // Akun Default Sesuai Instruksi (Sudah diisi otomatis untuk kenyamanan)
-  static const String kDefaultEmail = 'admin@rebite.com';
-  static const String kDefaultPassword = '12345678';
-
-  // Controller untuk Form Input
-  final TextEditingController _emailController = TextEditingController(
-    text: kDefaultEmail,
-  );
-  final TextEditingController _passwordController = TextEditingController(
-    text: kDefaultPassword,
-  );
-
-  // State
-  String _selectedRole = 'claimer'; // 'claimer' atau 'resto'
-  bool _obscurePassword = true;
-  bool _rememberMe = true;
-  String? _errorMessage;
 
   @override
   void dispose() {
@@ -161,466 +60,495 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
     super.dispose();
   }
 
-  // Fungsi Isi Otomatis Akun Demo Default
-  void _fillDefaultCredentials() {
-    setState(() {
-      _emailController.text = kDefaultEmail;
-      _passwordController.text = kDefaultPassword;
-      _errorMessage = null;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: kBrunswick,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        content: Text(
-          'Akun default admin@rebite.com berhasil diisi!',
-          style: GoogleFonts.plusJakartaSans(
-            color: kVanilla,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  // Logika Login
   void _handleLogin() {
-    final email = _emailController.text.trim();
-    final password = _passwordController.text.trim();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    if (email.isEmpty || password.isEmpty) {
-      setState(() {
-        _errorMessage = 'Harap isi email dan kata sandi.';
-      });
-      return;
-    }
+    final auth = context.read<AuthProvider>();
+    final success = auth.login(
+      email: _emailController.text,
+      password: _passwordController.text,
+      role: 'claimer',
+    );
 
-    // Validasi akun (mendukung default & session storage)
-    final isAuthValid =
-        RebiteAuthSession.validateLogin(email, password, role: 'claimer') ||
-        (email == kDefaultEmail && password == kDefaultPassword);
-
-    if (isAuthValid) {
-      setState(() {
-        _errorMessage = null;
-      });
-
-      final destWidget = _selectedRole == 'resto'
-          ? const RebiteRestaurantDashboard()
-          : const RebiteClaimerDashboardMap();
-      Navigator.push(context, RebiteRouteTracker.createPageRoute(destWidget));
-    } else {
-      setState(() {
-        _errorMessage =
-            'Email atau kata sandi salah!\nGunakan: $kDefaultEmail / $kDefaultPassword';
-      });
+    if (success) {
+      Navigator.push(
+        context,
+        RebiteRouteTracker.createPageRoute(const RebiteClaimerDashboardMap()),
+      );
     }
   }
 
   void _onRoleChanged(String newRole) {
-    if (newRole == _selectedRole) return;
+    if (newRole == 'claimer') return;
+    context.read<AuthProvider>().setRole('resto');
+    showRebiteSnackBar(context, 'Beralih ke Portal Mitra Restoran...');
 
-    setState(() {
-      _selectedRole = newRole;
-    });
-
-    if (newRole == 'resto') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: kDarkBrown,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          content: Text(
-            'Beralih ke Portal Mitra Restoran...',
-            style: GoogleFonts.plusJakartaSans(
-              color: kVanilla,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          duration: const Duration(milliseconds: 1500),
-        ),
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (!mounted) return;
+      pushRebitePage(
+        context,
+        const RebitePartnerLoginPage(),
+        AppRoutes.partnerLogin,
       );
-
-      Future.delayed(const Duration(milliseconds: 250), () {
-        if (!mounted) return;
-        RebiteRouteTracker.push(
-          context,
-          const RebitePartnerLoginPage(),
-          routeName: AppRoutes.partnerLogin,
-        ).then((_) {
-          if (mounted) {
-            setState(() {
-              _selectedRole = 'claimer';
-            });
-          }
-        });
-      });
-    }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    // 3. Multi-Child Widget: SingleChildScrollView dengan ClampingScrollPhysics
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    // context.watch memantau state bool & String? dari AuthProvider
+    final auth = context.watch<AuthProvider>();
+
+    return RebiteResponsiveFrame(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        physics: const ClampingScrollPhysics(),
         children: [
-          // 1. Hero Banner Header + Brand Logo menindih rapi via Stack
-          // Tidak ada jarak berlebih di atas badge maupun di bawah logo
-          Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.bottomCenter,
-            children: [
-              const LoginHeroBanner(),
-              const Positioned(bottom: -46, child: BrandLogoAvatar()),
+          RebiteHeroBanner(
+            badgeText: 'FOOD RESCUE PLATFORM',
+            badgeIcon: Icons.volunteer_activism_rounded,
+            titlePrefix: 'Every Meal Deserves a ',
+            titleItalic: 'Second Chance.',
+            gradientColors: const [
+              AppColors.tangerineLight,
+              AppColors.tangerine,
+              AppColors.tangerineDeep,
             ],
+            badgeBgColor: AppColors.darkBrown.withValues(alpha: 0.22),
+            badgeBorderColor: AppColors.vanilla.withValues(alpha: 0.35),
+            badgeIconColor: AppColors.vanilla,
+            onTapLogo: () => pushRebitePage(
+              context,
+              const RebiteOnboarding(),
+              AppRoutes.onboarding,
+            ),
           ),
-
-          // Jarak presisi untuk tonjolan logo (46px) + jarak pas ke welcome text (14px)
-          const SizedBox(height: 60),
-
-          // 2. Area Body Konten Form (Ukuran Sesuai Desain Asli HTML)
+          const SizedBox(height: 56),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Welcome Text
-                const WelcomeHeaderSection(),
-
-                const SizedBox(height: 18),
-
-                // 2. Reusable Widget: Role Switcher (Pencari / Claimer vs Mitra Resto)
-                RoleSwitcherPill(
-                  selectedRole: _selectedRole,
-                  onRoleChanged: _onRoleChanged,
-                ),
-
-                const SizedBox(height: 18),
-
-                // Pesan Error Jika Validasi Gagal
-                if (_errorMessage != null)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 14),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFECEB),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFF5A3A0)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.error_outline_rounded,
-                          color: Color(0xFFD32F2F),
-                          size: 20,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const RebiteWelcomeHeader(
+                    eyebrow: 'HI THERE, WELCOME BACK',
+                    title: 'Siap Menyelamatkan Makanan Hari Ini?',
+                  ),
+                  AppSpacing.verticalLg,
+                  RebiteRoleSegmentedButton(
+                    selectedRole: 'claimer',
+                    onRoleChanged: _onRoleChanged,
+                  ),
+                  AppSpacing.verticalLg,
+                  if (auth.errorMessage != null)
+                    RebiteErrorBanner(message: auth.errorMessage!),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: _fillDefaultAccount,
+                      icon: const Icon(Icons.auto_fix_high_rounded, size: 16),
+                      label: Text(
+                        'Isi Akun Default',
+                        style: AppTypography.caption.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.tangerine,
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            _errorMessage!,
-                            style: GoogleFonts.plusJakartaSans(
-                              color: const Color(0xFFB71C1C),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                      ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.tangerine,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
                         ),
-                      ],
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ),
                   ),
-
-                // Form Input 1: Email / Username
-                CustomInputField(
-                  label: 'Email / Username',
-                  hintText: 'nama@email.com',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: Icons.mail_outline_rounded,
-                ),
-
-                const SizedBox(height: 14),
-
-                // Form Input 2: Kata Sandi (Password)
-                CustomInputField(
-                  label: 'Kata Sandi',
-                  hintText: '••••••••',
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  prefixIcon: Icons.lock_outline_rounded,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: kMuted,
-                      size: 20,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
+                  RebiteFormField(
+                    label: 'Email / Username',
+                    hintText: 'nama@email.com',
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    prefixIcon: Icons.mail_outline_rounded,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Email wajib diisi';
+                      }
+                      return null;
                     },
                   ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // 3. Multi-Child Widget: Row (Ingat Saya & Lupa Sandi)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Checkbox Ingat Saya
-                    InkWell(
-                      onTap: () {
-                        setState(() {
-                          _rememberMe = !_rememberMe;
-                        });
-                      },
-                      borderRadius: BorderRadius.circular(6),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 20,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              color: _rememberMe ? kBrunswick : kWhite,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: _rememberMe ? kBrunswick : kBorder,
-                                width: 1.8,
-                              ),
-                            ),
-                            child: _rememberMe
-                                ? const Icon(
-                                    Icons.check,
-                                    size: 14,
-                                    color: kVanilla,
-                                  )
-                                : null,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Ingat Saya',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: kMuted,
-                            ),
-                          ),
-                        ],
+                  AppSpacing.verticalMd,
+                  RebiteFormField(
+                    label: 'Kata Sandi',
+                    hintText: '••••••••',
+                    controller: _passwordController,
+                    obscureText: auth.obscurePassword,
+                    prefixIcon: Icons.lock_outline_rounded,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        auth.obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        color: AppColors.muted,
+                        size: 20,
                       ),
+                      onPressed: () =>
+                          context.read<AuthProvider>().toggleObscurePassword(),
                     ),
-
-                    // Link Lupa Sandi
-                    TextButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: kDarkBrown,
-                            content: Text(
-                              'Fitur reset sandi: Tautan telah dikirimkan ke email terdaftar.',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: kVanilla,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'Lupa Sandi?',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: kTangerine,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 20),
-
-                // Tombol Submit Utama ("Masuk sebagai Claimer")
-                ElevatedButton(
-                  onPressed: _handleLogin,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: kBrunswick,
-                    foregroundColor: kVanilla,
-                    elevation: 5,
-                    shadowColor: const Color(0x502C5745),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Kata sandi wajib diisi';
+                      }
+                      return null;
+                    },
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  AppSpacing.verticalSm,
+                  // Baris Checkbox Ingat Saya & Link Lupa Sandi
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        _selectedRole == 'claimer'
-                            ? 'Masuk sebagai Claimer'
-                            : 'Masuk sebagai Mitra Restoran',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.3,
+                      InkWell(
+                        onTap: () => context
+                            .read<AuthProvider>()
+                            .toggleRememberMe(!auth.rememberMe),
+                        borderRadius: AppRadius.radiusSm,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Checkbox(
+                              value: auth.rememberMe,
+                              activeColor: AppColors.brunswick,
+                              onChanged: (val) => context
+                                  .read<AuthProvider>()
+                                  .toggleRememberMe(val ?? false),
+                            ),
+                            Text('Ingat Saya', style: AppTypography.bodySmall),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      const Icon(Icons.arrow_forward_rounded, size: 20),
+                      TextButton(
+                        onPressed: () => showRebiteSnackBar(
+                          context,
+                          'Tautan reset sandi telah dikirim ke email terdaftar.',
+                        ),
+                        child: Text(
+                          'Lupa Sandi?',
+                          style: AppTypography.bodySmall.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.tangerine,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Baris Ringkas Akun Demo Default
-                DefaultAccountQuickBar(onAutoFill: _fillDefaultCredentials),
-
-                const SizedBox(height: 18),
-
-                // 2. Komponen Dasar: RichText Footer (Belum punya akun? Daftar)
-                Center(
-                  child: RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: kMuted,
+                  AppSpacing.verticalMd,
+                  RebitePrimaryButton(
+                    label: 'Masuk sebagai Claimer',
+                    onPressed: _handleLogin,
+                  ),
+                  AppSpacing.verticalLg,
+                  RebiteAuthFooterLink(
+                    promptText: 'Belum memiliki akun Rebite?',
+                    actionText: 'Daftar Akun',
+                    onTap: () => pushRebitePage(
+                      context,
+                      const RebitePartnerClaimerSignupPage(
+                        initialRole: 'claimer',
                       ),
-                      children: [
-                        const TextSpan(text: 'Belum memiliki akun Rebite? '),
-                        WidgetSpan(
-                          child: GestureDetector(
-                            onTap: () {
-                              RebiteRouteTracker.push(
-                                context,
-                                const RebitePartnerClaimerSignupPage(
-                                  initialRole: 'claimer',
-                                ),
-                                routeName: AppRoutes.claimerSignup,
-                              );
-                            },
-                            child: Text(
-                              'Daftar Akun',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
-                                color: kDarkBrown,
-                                decoration: TextDecoration.underline,
-                                decorationColor: kTangerine,
-                                decorationThickness: 2,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// 2 & 3. REUSABLE WIDGETS: HERO BANNER HEADER
-class LoginHeroBanner extends StatelessWidget {
-  const LoginHeroBanner({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      // Padding atas hanya 18px agar badge 'Food Rescue Platform' pas dan tidak terlalu jauh dari atas
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 52),
-      decoration: const BoxDecoration(
-        color: kTangerine,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(36),
-          bottomRight: Radius.circular(36),
-        ),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF28B1A), kTangerine, Color(0xFFD66F00)],
-        ),
-      ),
-      child: Column(
-        children: [
-          // 3. Single-Child Widget: Alignment
-          Align(
-            alignment: Alignment.center,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: kDarkBrown.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.volunteer_activism_rounded,
-                    size: 14,
-                    color: kVanilla,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'FOOD RESCUE PLATFORM',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: kVanilla,
-                      letterSpacing: 0.8,
+                      AppRoutes.claimerSignup,
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+}
 
-          // 2. Komponen Dasar: RichText Judul Hero (Playfair Display 24pt Sesuai Desain HTML Asli)
-          RichText(
-            textAlign: TextAlign.center,
-            text: TextSpan(
-              style: GoogleFonts.playfairDisplay(
-                fontSize: 24,
+// ============================================================================
+// KOMPONEN UI & HELPER BERSAMA (Dipakai juga di Onboarding, Partner, Signup)
+// ============================================================================
+
+// ============================================================================
+// 1. HELPER NOTIFIKASI (SnackBar Terpadu)
+// ============================================================================
+void showRebiteSnackBar(
+  BuildContext context,
+  String message, {
+  bool isError = false,
+}) {
+  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      backgroundColor: isError ? AppColors.errorText : AppColors.darkBrown,
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.radiusMd,
+        side: BorderSide(
+          color: isError ? AppColors.errorBorder : AppColors.tangerine,
+        ),
+      ),
+      duration: const Duration(seconds: 3),
+      content: Row(
+        children: [
+          Icon(
+            isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+            color: isError ? AppColors.white : AppColors.tangerine,
+            size: 18,
+          ),
+          AppSpacing.horizontalSm,
+          Expanded(
+            child: Text(
+              message,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.vanilla,
                 fontWeight: FontWeight.w700,
-                color: kWhite,
-                height: 1.25,
               ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+// ============================================================================
+// 2. NAVIGATION HELPER (MaterialPageRoute + Navigator.push)
+// ============================================================================
+void pushRebitePage(BuildContext context, Widget page, String routeName) {
+  RebiteRouteTracker.lockRoute(routeName);
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      settings: RouteSettings(name: routeName),
+      builder: (_) => page,
+    ),
+  );
+}
+
+// ============================================================================
+// 3. RESPONSIVE & ADAPTIVE FRAME (MediaQuery + Orientation + LayoutBuilder)
+// ============================================================================
+class RebiteResponsiveFrame extends StatelessWidget {
+  final PreferredSizeWidget? appBar;
+  final Widget? drawer;
+  final Widget? bottomNavigationBar;
+  final Widget? floatingActionButton;
+  final Widget child;
+  final double desktopMaxWidth;
+
+  const RebiteResponsiveFrame({
+    super.key,
+    this.appBar,
+    this.drawer,
+    this.bottomNavigationBar,
+    this.floatingActionButton,
+    required this.child,
+    this.desktopMaxWidth = 480,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.bgLight,
+      appBar: appBar,
+      drawer: drawer,
+      bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: floatingActionButton,
+      body: Stack(
+        children: [
+          const IgnorePointer(
+            child: Stack(
               children: [
-                const TextSpan(text: 'Every Meal Deserves a '),
-                TextSpan(
-                  text: 'Second Chance.',
-                  style: GoogleFonts.playfairDisplay(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    fontStyle: FontStyle.italic,
-                    color: kVanilla,
-                    height: 1.25,
+                Positioned(
+                  top: -100,
+                  right: -80,
+                  child: RebiteAmbientBlob(
+                    size: 340,
+                    color: AppColors.tangerine,
+                    alpha: 0.13,
                   ),
+                ),
+                Positioned(
+                  bottom: -120,
+                  left: -90,
+                  child: RebiteAmbientBlob(
+                    size: 380,
+                    color: AppColors.brunswick,
+                    alpha: 0.12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: desktopMaxWidth),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: double.infinity,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lingkaran gradasi dekoratif untuk latar belakang
+class RebiteAmbientBlob extends StatelessWidget {
+  final double size;
+  final Color color;
+  final double alpha;
+
+  const RebiteAmbientBlob({
+    super.key,
+    required this.size,
+    required this.color,
+    this.alpha = 0.14,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            color.withValues(alpha: alpha),
+            color.withValues(alpha: 0.0),
+          ],
+          radius: 0.65,
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 4. NAVIGASI: DRAWER & NAVIGATION BAR
+// ============================================================================
+class RebiteAuthDrawer extends StatelessWidget {
+  final int currentIndex;
+
+  const RebiteAuthDrawer({super.key, required this.currentIndex});
+
+  @override
+  Widget build(BuildContext context) {
+    final currentPerson = context.watch<AuthProvider>().currentPerson;
+
+    return Drawer(
+      backgroundColor: AppColors.bgLight,
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 44, 20, 20),
+            color: AppColors.brunswick,
+            child: Row(
+              children: [
+                const RebiteBrandAvatar(radius: 26),
+                AppSpacing.horizontalMd,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        currentPerson?.name ?? 'ReBite Food Rescue',
+                        style: AppTypography.title.copyWith(
+                          color: AppColors.vanilla,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      AppSpacing.verticalXs,
+                      Text(
+                        currentPerson?.email ?? 'Navigasi Portal ReBite',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.vanillaSoft,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: AppSpacing.paddingCard,
+              children: [
+                _DrawerNavItem(
+                  icon: Icons.auto_awesome_rounded,
+                  label: 'Onboarding Aplikasi',
+                  selected: currentIndex == 0,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (currentIndex != 0) {
+                      pushRebitePage(
+                        context,
+                        const RebiteOnboarding(),
+                        AppRoutes.onboarding,
+                      );
+                    }
+                  },
+                ),
+                _DrawerNavItem(
+                  icon: Icons.person_rounded,
+                  label: 'Login Claimer',
+                  selected: currentIndex == 1,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (currentIndex != 1) {
+                      pushRebitePage(
+                        context,
+                        const RebiteLoginPage(),
+                        AppRoutes.login,
+                      );
+                    }
+                  },
+                ),
+                _DrawerNavItem(
+                  icon: Icons.storefront_rounded,
+                  label: 'Portal Mitra Restoran',
+                  selected: currentIndex == 2,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (currentIndex != 2) {
+                      pushRebitePage(
+                        context,
+                        const RebitePartnerLoginPage(),
+                        AppRoutes.partnerLogin,
+                      );
+                    }
+                  },
+                ),
+                _DrawerNavItem(
+                  icon: Icons.person_add_alt_1_rounded,
+                  label: 'Daftar Akun Baru',
+                  selected: currentIndex == 3,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (currentIndex != 3) {
+                      pushRebitePage(
+                        context,
+                        const RebitePartnerClaimerSignupPage(),
+                        AppRoutes.claimerSignup,
+                      );
+                    }
+                  },
                 ),
               ],
             ),
@@ -631,75 +559,288 @@ class LoginHeroBanner extends StatelessWidget {
   }
 }
 
-// 2. REUSABLE WIDGET: BRAND LOGO AVATAR (Ukuran Asli 92x92 Sesuai Desain HTML)
-class BrandLogoAvatar extends StatelessWidget {
-  const BrandLogoAvatar({super.key});
+class _DrawerNavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DrawerNavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 92,
-      height: 92,
-      decoration: BoxDecoration(
-        color: kVanilla,
-        shape: BoxShape.circle,
-        border: Border.all(color: kBgLight, width: 4),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x242E2910),
-            blurRadius: 20,
-            offset: Offset(0, 8),
-          ),
-        ],
+    return ListTile(
+      selected: selected,
+      selectedTileColor: AppColors.vanilla.withValues(alpha: 0.65),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
+      leading: Icon(
+        icon,
+        color: selected ? AppColors.brunswick : AppColors.muted,
       ),
-      // 2. Komponen Dasar: CircleAvatar & Image
+      title: Text(
+        label,
+        style: AppTypography.body.copyWith(
+          fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+          color: selected ? AppColors.brunswick : AppColors.darkBrown,
+        ),
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+/// Bottom NavigationBar untuk berpindah antar portal auth & onboarding
+class RebiteAuthNavigationBar extends StatelessWidget {
+  final int currentIndex;
+
+  const RebiteAuthNavigationBar({super.key, required this.currentIndex});
+
+  void _onSelectTab(BuildContext context, int index) {
+    if (index == currentIndex) return;
+    switch (index) {
+      case 0:
+        pushRebitePage(context, const RebiteOnboarding(), AppRoutes.onboarding);
+        break;
+      case 1:
+        pushRebitePage(context, const RebiteLoginPage(), AppRoutes.login);
+        break;
+      case 2:
+        pushRebitePage(
+          context,
+          const RebitePartnerLoginPage(),
+          AppRoutes.partnerLogin,
+        );
+        break;
+      case 3:
+        pushRebitePage(
+          context,
+          const RebitePartnerClaimerSignupPage(),
+          AppRoutes.claimerSignup,
+        );
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NavigationBar(
+      selectedIndex: currentIndex,
+      backgroundColor: AppColors.white,
+      indicatorColor: AppColors.vanilla,
+      height: 66,
+      onDestinationSelected: (idx) => _onSelectTab(context, idx),
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.auto_awesome_outlined),
+          selectedIcon: Icon(Icons.auto_awesome_rounded, color: AppColors.brunswick),
+          label: 'Panduan',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline_rounded),
+          selectedIcon: Icon(Icons.person_rounded, color: AppColors.brunswick),
+          label: 'Claimer',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.storefront_outlined),
+          selectedIcon: Icon(Icons.storefront_rounded, color: AppColors.brunswick),
+          label: 'Mitra',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_add_outlined),
+          selectedIcon: Icon(Icons.person_add_rounded, color: AppColors.brunswick),
+          label: 'Daftar',
+        ),
+      ],
+    );
+  }
+}
+
+// ============================================================================
+// 5. REUSABLE BASIC COMPONENTS (CircleAvatar, Image, Icon, Text, RichText)
+// ============================================================================
+class RebiteBrandAvatar extends StatelessWidget {
+  final double radius;
+  final VoidCallback? onTap;
+
+  const RebiteBrandAvatar({
+    super.key,
+    this.radius = 40,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final avatar = Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.bgLight,
+        shape: BoxShape.circle,
+        boxShadow: AppShadows.avatar,
+      ),
       child: CircleAvatar(
-        radius: 42,
-        backgroundColor: kVanilla,
+        radius: radius,
+        backgroundColor: AppColors.vanilla,
         child: ClipOval(
           child: Image.asset(
             'assets/images/logo.png',
-            width: 64,
-            height: 64,
+            width: radius * 1.45,
+            height: radius * 1.45,
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => const Icon(
+            errorBuilder: (context, error, stackTrace) => Icon(
               Icons.restaurant_rounded,
-              size: 42,
-              color: kBrunswick,
+              size: radius * 0.95,
+              color: AppColors.brunswick,
             ),
           ),
         ),
       ),
     );
+
+    if (onTap == null) return avatar;
+    return GestureDetector(onTap: onTap, child: avatar);
   }
 }
 
-// REUSABLE WIDGET: WELCOME HEADER SECTION (Ukuran Asli Sesuai Desain HTML)
-class WelcomeHeaderSection extends StatelessWidget {
-  const WelcomeHeaderSection({super.key});
+/// Hero Banner yang menggabungkan gradient header + badge + RichText + Avatar tumpang
+class RebiteHeroBanner extends StatelessWidget {
+  final String badgeText;
+  final IconData badgeIcon;
+  final String titlePrefix;
+  final String titleItalic;
+  final List<Color> gradientColors;
+  final Color badgeBgColor;
+  final Color badgeBorderColor;
+  final Color badgeIconColor;
+  final VoidCallback? onTapLogo;
+
+  const RebiteHeroBanner({
+    super.key,
+    required this.badgeText,
+    required this.badgeIcon,
+    required this.titlePrefix,
+    required this.titleItalic,
+    required this.gradientColors,
+    required this.badgeBgColor,
+    required this.badgeBorderColor,
+    required this.badgeIconColor,
+    this.onTapLogo,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.bottomCenter,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 58),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(32),
+              bottomRight: Radius.circular(32),
+            ),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: gradientColors,
+            ),
+          ),
+          child: Column(
+            children: [
+              // Align memposisikan badge tepat di tengah horizontal
+              Align(
+                alignment: Alignment.center,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: badgeBgColor,
+                    borderRadius: AppRadius.radiusPill,
+                    border: Border.all(color: badgeBorderColor),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(badgeIcon, size: 14, color: badgeIconColor),
+                      const SizedBox(width: 6),
+                      Text(
+                        badgeText,
+                        style: AppTypography.badge.copyWith(
+                          color: AppColors.vanilla,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              AppSpacing.verticalMd,
+              // RichText memadukan judul reguler dan aksen miring Playfair Display
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: AppTypography.serifDisplay.copyWith(
+                    color: AppColors.white,
+                  ),
+                  children: [
+                    TextSpan(text: titlePrefix),
+                    TextSpan(
+                      text: titleItalic,
+                      style: AppTypography.serifDisplayItalic.copyWith(
+                        color: AppColors.vanilla,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          bottom: -44,
+          child: RebiteBrandAvatar(radius: 40, onTap: onTapLogo),
+        ),
+      ],
+    );
+  }
+}
+
+/// Header pembuka di bawah logo dengan hierarki visual yang jelas
+class RebiteWelcomeHeader extends StatelessWidget {
+  final String eyebrow;
+  final String title;
+  final Color eyebrowColor;
+
+  const RebiteWelcomeHeader({
+    super.key,
+    required this.eyebrow,
+    required this.title,
+    this.eyebrowColor = AppColors.brunswick,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Text(
-          'HI THERE, WELCOME BACK',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: kBrunswick,
-            letterSpacing: 1.1,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Siap Menyelamatkan Makanan Hari Ini?',
+          eyebrow,
           textAlign: TextAlign.center,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 20,
+          style: AppTypography.eyebrow.copyWith(color: eyebrowColor),
+        ),
+        AppSpacing.verticalXs,
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: AppTypography.headingMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: kDarkBrown,
-            height: 1.28,
             letterSpacing: -0.3,
           ),
         ),
@@ -708,112 +849,187 @@ class WelcomeHeaderSection extends StatelessWidget {
   }
 }
 
-// 2. REUSABLE WIDGET: ROLE SWITCHER PILL (Claimer vs Mitra Restoran)
-class RoleSwitcherPill extends StatelessWidget {
+// ============================================================================
+// 6. DYNAMIC UI REUSABLE WIDGETS (SegmentedButton, TextFormField, Info & Error)
+// ============================================================================
+class RebiteRoleSegmentedButton extends StatelessWidget {
   final String selectedRole;
   final ValueChanged<String> onRoleChanged;
+  final String claimerLabel;
+  final String restoLabel;
 
-  const RoleSwitcherPill({
+  const RebiteRoleSegmentedButton({
     super.key,
     required this.selectedRole,
     required this.onRoleChanged,
+    this.claimerLabel = 'Pencari / Claimer',
+    this.restoLabel = 'Mitra Restoran',
   });
 
   @override
   Widget build(BuildContext context) {
-    final isClaimer = selectedRole == 'claimer';
+    return SegmentedButton<String>(
+      segments: [
+        ButtonSegment<String>(
+          value: 'claimer',
+          icon: const Icon(Icons.person_rounded, size: 17),
+          label: Text(
+            claimerLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        ButtonSegment<String>(
+          value: 'resto',
+          icon: const Icon(Icons.storefront_rounded, size: 17),
+          label: Text(
+            restoLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+      selected: {selectedRole},
+      showSelectedIcon: false,
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          return states.contains(WidgetState.selected)
+              ? AppColors.brunswick
+              : AppColors.vanilla;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          return states.contains(WidgetState.selected)
+              ? AppColors.vanilla
+              : AppColors.textMuted;
+        }),
+        side: const WidgetStatePropertyAll(
+          BorderSide(color: AppColors.borderAlt),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: AppRadius.radiusLg),
+        ),
+        textStyle: WidgetStatePropertyAll(
+          GoogleFonts.plusJakartaSans(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      onSelectionChanged: (selection) {
+        if (selection.isNotEmpty) {
+          onRoleChanged(selection.first);
+        }
+      },
+    );
+  }
+}
 
+/// TextFormField standar ReBite dengan validasi bawaan form
+class RebiteFormField extends StatelessWidget {
+  final String label;
+  final String hintText;
+  final TextEditingController controller;
+  final IconData prefixIcon;
+  final Widget? suffixIcon;
+  final bool obscureText;
+  final TextInputType keyboardType;
+  final String? Function(String?)? validator;
+
+  const RebiteFormField({
+    super.key,
+    required this.label,
+    required this.hintText,
+    required this.controller,
+    required this.prefixIcon,
+    this.suffixIcon,
+    this.obscureText = false,
+    this.keyboardType = TextInputType.text,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label.toUpperCase(), style: AppTypography.labelUppercase),
+        AppSpacing.verticalXs,
+        TextFormField(
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          validator: validator,
+          style: AppTypography.body.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppColors.darkBrown,
+          ),
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: AppTypography.body.copyWith(
+              color: AppColors.hintMuted,
+              fontWeight: FontWeight.w500,
+            ),
+            filled: true,
+            fillColor: AppColors.white,
+            prefixIcon: Icon(prefixIcon, color: AppColors.textMuted, size: 20),
+            suffixIcon: suffixIcon,
+            contentPadding: AppSpacing.paddingInput,
+            border: OutlineInputBorder(
+              borderRadius: AppRadius.radiusMd,
+              borderSide: const BorderSide(color: AppColors.borderAlt, width: 1.8),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadius.radiusMd,
+              borderSide: const BorderSide(color: AppColors.borderAlt, width: 1.8),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadius.radiusMd,
+              borderSide: const BorderSide(color: AppColors.borderFocus, width: 2),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: AppRadius.radiusMd,
+              borderSide: const BorderSide(color: AppColors.errorIcon, width: 1.6),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kotak pesan error validasi yang konsisten di semua halaman form
+class RebiteErrorBanner extends StatelessWidget {
+  final String message;
+
+  const RebiteErrorBanner({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 10,
+      ),
       decoration: BoxDecoration(
-        color: kVanilla,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorder),
+        color: AppColors.errorBg,
+        borderRadius: AppRadius.radiusMd,
+        border: Border.all(color: AppColors.errorBorder),
       ),
       child: Row(
         children: [
-          // Tombol Peran: Pencari / Claimer
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onRoleChanged('claimer'),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: isClaimer ? kBrunswick : Colors.transparent,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: isClaimer
-                      ? const [
-                          BoxShadow(
-                            color: Color(0x302C5745),
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.person_rounded,
-                      size: 18,
-                      color: isClaimer ? kVanilla : kMuted,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Pencari / Claimer',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: isClaimer ? kVanilla : kMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          const Icon(
+            Icons.error_outline_rounded,
+            color: AppColors.errorIcon,
+            size: 20,
           ),
-
-          // Tombol Peran: Mitra Restoran
+          AppSpacing.horizontalSm,
           Expanded(
-            child: GestureDetector(
-              onTap: () => onRoleChanged('resto'),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: !isClaimer ? kBrunswick : Colors.transparent,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: !isClaimer
-                      ? const [
-                          BoxShadow(
-                            color: Color(0x302C5745),
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.storefront_rounded,
-                      size: 18,
-                      color: !isClaimer ? kVanilla : kMuted,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Mitra Restoran',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: !isClaimer ? kVanilla : kMuted,
-                      ),
-                    ),
-                  ],
-                ),
+            child: Text(
+              message,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.errorText,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -823,115 +1039,136 @@ class RoleSwitcherPill extends StatelessWidget {
   }
 }
 
-// 2. REUSABLE WIDGET: CUSTOM INPUT FIELD
-class CustomInputField extends StatelessWidget {
-  final String label;
-  final String hintText;
-  final TextEditingController controller;
-  final bool obscureText;
-  final TextInputType keyboardType;
-  final IconData prefixIcon;
-  final Widget? suffixIcon;
+/// Kotak informasi beraksen oranye di sebelah kiri
+class RebiteInfoBanner extends StatelessWidget {
+  final String message;
 
-  const CustomInputField({
-    super.key,
-    required this.label,
-    required this.hintText,
-    required this.controller,
-    this.obscureText = false,
-    this.keyboardType = TextInputType.text,
-    required this.prefixIcon,
-    this.suffixIcon,
-  });
+  const RebiteInfoBanner({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label.toUpperCase(),
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w800,
-            color: kDarkBrown,
-            letterSpacing: 0.6,
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.vanillaSoft,
+        borderRadius: AppRadius.radiusMd,
+        border: const Border(
+          left: BorderSide(color: AppColors.tangerine, width: 3),
         ),
-        const SizedBox(height: 7),
-        Container(
-          decoration: BoxDecoration(
-            color: kWhite,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kBorder, width: 1.8),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x082E2910),
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-            ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: AppColors.tangerine,
           ),
-          child: TextField(
-            controller: controller,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w600,
-              color: kDarkBrown,
-            ),
-            decoration: InputDecoration(
-              hintText: hintText,
-              hintStyle: GoogleFonts.plusJakartaSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFFA09A82),
-              ),
-              prefixIcon: Icon(prefixIcon, color: kMuted, size: 21),
-              suffixIcon: suffixIcon,
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 16,
+          AppSpacing.horizontalSm,
+          Expanded(
+            child: Text(
+              message,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.darkBrown,
+                fontWeight: FontWeight.w600,
+                height: 1.45,
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-// REUSABLE WIDGET: DEFAULT ACCOUNT QUICK BAR (Bantuan Akun Default 1 Baris)
-class DefaultAccountQuickBar extends StatelessWidget {
-  final VoidCallback onAutoFill;
+/// Tombol submit utama penuh lebar
+class RebitePrimaryButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
 
-  const DefaultAccountQuickBar({super.key, required this.onAutoFill});
+  const RebitePrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon = Icons.arrow_forward_rounded,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onAutoFill,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: kVanilla.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: kBorder),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.brunswick,
+        foregroundColor: AppColors.vanilla,
+        elevation: 4,
+        shadowColor: AppColors.brunswick.withValues(alpha: 0.3),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.radiusLg),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              style: AppTypography.button.copyWith(
+                color: AppColors.vanilla,
+                fontWeight: FontWeight.w800,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          AppSpacing.horizontalSm,
+          Icon(icon, size: 20),
+        ],
+      ),
+    );
+  }
+}
+
+/// Footer tautan navigasi menggunakan RichText
+class RebiteAuthFooterLink extends StatelessWidget {
+  final String promptText;
+  final String actionText;
+  final VoidCallback onTap;
+
+  const RebiteAuthFooterLink({
+    super.key,
+    required this.promptText,
+    required this.actionText,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: RichText(
+        textAlign: TextAlign.center,
+        text: TextSpan(
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.textMuted,
+            fontWeight: FontWeight.w600,
+          ),
           children: [
-            const Icon(Icons.key_rounded, size: 14, color: kBrunswick),
-            const SizedBox(width: 8),
-            Text(
-              'Akun Demo: admin@rebite.com | 12345678 (Klik Isi Cepat)',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: kBrunswick,
+            TextSpan(text: '$promptText '),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: GestureDetector(
+                onTap: onTap,
+                child: Text(
+                  actionText,
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.darkBrown,
+                    decoration: TextDecoration.underline,
+                    decorationColor: AppColors.tangerine,
+                    decorationThickness: 2,
+                  ),
+                ),
               ),
             ),
           ],
@@ -941,202 +1178,142 @@ class DefaultAccountQuickBar extends StatelessWidget {
   }
 }
 
-// DEKORASI AMBIENT BLOB
-class _AmbientDecorBlob extends StatelessWidget {
-  final double size;
-  final Color color;
-
-  const _AmbientDecorBlob({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0.0)]),
-      ),
-    );
-  }
+// ============================================================================
+// 7. BOTTOM SHEET DAFTAR AKUN (TextField Pencarian + ListView<RegisteredUser>)
+// ============================================================================
+void showRegisteredPeopleSheet(
+  BuildContext context, {
+  required String roleFilter,
+  required ValueChanged<RegisteredUser> onSelectPerson,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: AppColors.bgLight,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (_) => _RegisteredPeopleSheetContent(
+      roleFilter: roleFilter,
+      onSelectPerson: onSelectPerson,
+    ),
+  );
 }
 
-// 6. HALAMAN DESTINASI LOGIN SUKSES (Menggunakan Navigator.push)
-class LoginSuccessDestinationPage extends StatelessWidget {
-  final String role;
-  final String userEmail;
+class _RegisteredPeopleSheetContent extends StatefulWidget {
+  final String roleFilter;
+  final ValueChanged<RegisteredUser> onSelectPerson;
 
-  const LoginSuccessDestinationPage({
-    super.key,
-    required this.role,
-    required this.userEmail,
+  const _RegisteredPeopleSheetContent({
+    required this.roleFilter,
+    required this.onSelectPerson,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: kBgLight,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(28.0),
-          child: Center(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 420),
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: kWhite,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: kBorder),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x142E2910),
-                    blurRadius: 24,
-                    offset: Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: const BoxDecoration(
-                      color: kVanilla,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.check_circle_rounded,
-                      size: 48,
-                      color: kBrunswick,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'Login Berhasil!',
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: kDarkBrown,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Selamat datang kembali di Platform ReBite Food Rescue.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
-                      color: kMuted,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: kVanilla.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      'Peran: ${role == 'claimer' ? 'Pencari / Claimer' : 'Mitra Restoran'}\nAkun: $userEmail',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: kDarkBrown,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        // 6. Navigasi Kembali
-                        Navigator.pop(context);
-                      },
-                      icon: const Icon(Icons.logout_rounded, size: 18),
-                      label: Text(
-                        'Keluar / Kembali ke Login',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: kBrunswick,
-                        foregroundColor: kVanilla,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  State<_RegisteredPeopleSheetContent> createState() =>
+      _RegisteredPeopleSheetContentState();
 }
 
-// HALAMAN DESTINASI DAFTAR BARU (Placeholder)
-class SimpleRegisterPlaceholder extends StatelessWidget {
-  const SimpleRegisterPlaceholder({super.key});
+class _RegisteredPeopleSheetContentState
+    extends State<_RegisteredPeopleSheetContent> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: kBgLight,
-      appBar: AppBar(
-        backgroundColor: kBgLight,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: kDarkBrown),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Daftar Akun Baru',
-          style: GoogleFonts.plusJakartaSans(
-            color: kDarkBrown,
-            fontWeight: FontWeight.w800,
-            fontSize: 16,
-          ),
-        ),
+    // context.watch membaca List<Person> secara reaktif dari AuthProvider
+    final allPeople = context.watch<AuthProvider>().peopleByRole(
+      widget.roleFilter,
+    );
+    final filtered = allPeople.where((person) {
+      if (_query.isEmpty) return true;
+      final q = _query.toLowerCase();
+      return person.name.toLowerCase().contains(q) ||
+          person.email.toLowerCase().contains(q);
+    }).toList();
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        20 + MediaQuery.of(context).viewInsets.bottom,
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.person_add_alt_1_rounded,
-                size: 64,
-                color: kBrunswick,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Registrasi Pengguna Baru',
-                style: GoogleFonts.playfairDisplay(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: kDarkBrown,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Form pendaftaran akun ReBite Claimer & Mitra Resto.',
-                style: GoogleFonts.plusJakartaSans(color: kMuted, fontSize: 13),
-              ),
-            ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Pilih Akun Tersimpan (${widget.roleFilter == 'resto' ? 'Mitra' : 'Claimer'})',
+            style: AppTypography.title,
           ),
-        ),
+          AppSpacing.verticalSm,
+          // TextField non-form untuk pencarian cepat daftar Person
+          TextField(
+            controller: _searchController,
+            onChanged: (val) => setState(() => _query = val),
+            decoration: InputDecoration(
+              hintText: 'Cari nama atau email...',
+              prefixIcon: const Icon(Icons.search_rounded),
+              filled: true,
+              fillColor: AppColors.white,
+              contentPadding: AppSpacing.paddingInput,
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.radiusMd,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+            ),
+          ),
+          AppSpacing.verticalMd,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 240),
+            child: filtered.isEmpty
+                ? const Center(child: Text('Belum ada akun yang cocok.'))
+                : ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => AppSpacing.verticalSm,
+                    itemBuilder: (context, index) {
+                      final person = filtered[index];
+                      return ListTile(
+                        tileColor: AppColors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppRadius.radiusMd,
+                          side: const BorderSide(color: AppColors.borderAlt),
+                        ),
+                        leading: CircleAvatar(
+                          backgroundColor: AppColors.vanilla,
+                          child: Icon(
+                            person.role == 'resto'
+                                ? Icons.storefront_rounded
+                                : Icons.person_rounded,
+                            color: AppColors.brunswick,
+                          ),
+                        ),
+                        title: Text(person.name, style: AppTypography.bodyLarge),
+                        subtitle: Text(
+                          person.email,
+                          style: AppTypography.caption,
+                        ),
+                        trailing: const Icon(
+                          Icons.login_rounded,
+                          color: AppColors.tangerine,
+                        ),
+                        onTap: () {
+                          Navigator.pop(context);
+                          widget.onSelectPerson(person);
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }

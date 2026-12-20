@@ -11,6 +11,13 @@ class RegisteredUser {
   final String? phone;
   final String? category;
   final String? address;
+  final String? date; // format ISO-8601
+  final String? preferredTime; // format HH:mm
+  final int dailyQuota;
+  final List<String> interests;
+  final bool isVolunteer;
+
+  String get id => email.toLowerCase();
 
   const RegisteredUser({
     required this.email,
@@ -20,6 +27,11 @@ class RegisteredUser {
     this.phone,
     this.category,
     this.address,
+    this.date,
+    this.preferredTime,
+    this.dailyQuota = 3,
+    this.interests = const [],
+    this.isVolunteer = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -31,10 +43,16 @@ class RegisteredUser {
       'phone': phone,
       'category': category,
       'address': address,
+      'date': date,
+      'preferredTime': preferredTime,
+      'dailyQuota': dailyQuota,
+      'interests': interests,
+      'isVolunteer': isVolunteer,
     };
   }
 
   factory RegisteredUser.fromMap(Map<String, dynamic> map) {
+    final rawInterests = map['interests'];
     return RegisteredUser(
       email: map['email'] as String? ?? '',
       password: map['password'] as String? ?? '',
@@ -43,6 +61,13 @@ class RegisteredUser {
       phone: map['phone'] as String?,
       category: map['category'] as String?,
       address: map['address'] as String?,
+      date: map['date'] as String?,
+      preferredTime: map['preferredTime'] as String?,
+      dailyQuota: map['dailyQuota'] as int? ?? 3,
+      interests: rawInterests is List
+          ? rawInterests.map((e) => e.toString()).toList()
+          : const [],
+      isVolunteer: map['isVolunteer'] as bool? ?? false,
     );
   }
 }
@@ -156,6 +181,8 @@ class RebiteAuthSession {
           role: 'claimer',
           name: 'Admin Claimer Demo',
           phone: '081234567890',
+          dailyQuota: 3,
+          interests: ['Karbo & Lauk', 'Roti & Pastry'],
         ).toMap(),
         defaultRestoEmail.toLowerCase(): const RegisteredUser(
           email: defaultRestoEmail,
@@ -164,6 +191,8 @@ class RebiteAuthSession {
           name: 'Admin Resto Demo',
           category: 'Restoran / Rumah Makan',
           address: 'Jl. Pemuda No. 10, Medan',
+          dailyQuota: 20,
+          interests: ['Donasi Tunawisma', 'Diskon Surplus'],
         ).toMap(),
       };
       SessionStorage.setItem(_usersListKey, initialUsers);
@@ -201,7 +230,7 @@ class RebiteAuthSession {
     final cleanEmail = email.trim().toLowerCase();
     final cleanPassword = password.trim();
 
-    // 1. Cek dari sessionStorage
+    // Cek dari sessionStorage (sudah mencakup akun default dari _ensureInitialized)
     final usersMap = Map<String, dynamic>.from(
       SessionStorage.getItem(_usersListKey) as Map? ?? {},
     );
@@ -218,19 +247,19 @@ class RebiteAuthSession {
       }
     }
 
-    // 2. Fallback cek hardcoded default jika belum ada di list
-    if (role == 'resto' || role == null) {
-      if (cleanEmail == defaultRestoEmail.toLowerCase() && cleanPassword == defaultRestoPassword) {
-        return true;
-      }
-    }
-    if (role == 'claimer' || role == null) {
-      if (cleanEmail == defaultClaimerEmail.toLowerCase() && cleanPassword == defaultClaimerPassword) {
-        return true;
-      }
-    }
-
     return false;
+  }
+
+  /// Mengambil seluruh daftar user dari sessionStorage
+  static List<RegisteredUser> getAllUsers() {
+    _ensureInitialized();
+    final usersMap = Map<String, dynamic>.from(
+      SessionStorage.getItem(_usersListKey) as Map? ?? {},
+    );
+    return usersMap.values
+        .whereType<Map>()
+        .map((e) => RegisteredUser.fromMap(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   /// Mengambil data user berdasarkan email
@@ -246,5 +275,152 @@ class RebiteAuthSession {
       return RegisteredUser.fromMap(userData);
     }
     return null;
+  }
+}
+
+/// Provider autentikasi yang mengelola state login/register berbasis SessionStorage
+class AuthProvider extends ChangeNotifier {
+  String _selectedRole = 'claimer'; // State String ('claimer' | 'resto')
+  bool _rememberMe = true; // State bool
+  bool _obscurePassword = true; // State bool
+  bool _partnerAutoAccept = true; // State bool (Switch khusus Mitra)
+  String? _errorMessage; // State String?
+  RegisteredUser? _currentPerson; // State Object RegisteredUser
+
+  // State List<RegisteredUser> yang dimuat dari SessionStorage (single source of truth)
+  final List<RegisteredUser> _people = [];
+
+  AuthProvider() {
+    _loadPeopleFromSession();
+  }
+
+  void _loadPeopleFromSession() {
+    _people
+      ..clear()
+      ..addAll(RebiteAuthSession.getAllUsers());
+  }
+
+  String get selectedRole => _selectedRole;
+  bool get rememberMe => _rememberMe;
+  bool get obscurePassword => _obscurePassword;
+  bool get partnerAutoAccept => _partnerAutoAccept;
+  String? get errorMessage => _errorMessage;
+  RegisteredUser? get currentPerson => _currentPerson;
+  List<RegisteredUser> get people => List.unmodifiable(_people);
+
+  /// Mengambil daftar RegisteredUser sesuai peran ('claimer' atau 'resto')
+  List<RegisteredUser> peopleByRole(String role) =>
+      _people.where((p) => p.role == role).toList();
+
+  void setRole(String role) {
+    if (_selectedRole == role) return;
+    _selectedRole = role;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  void toggleRememberMe(bool value) {
+    _rememberMe = value;
+    notifyListeners();
+  }
+
+  void toggleObscurePassword() {
+    _obscurePassword = !_obscurePassword;
+    notifyListeners();
+  }
+
+  void setPartnerAutoAccept(bool value) {
+    _partnerAutoAccept = value;
+    notifyListeners();
+  }
+
+  void setError(String? message) {
+    _errorMessage = message;
+    notifyListeners();
+  }
+
+  void clearError() {
+    if (_errorMessage == null) return;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  /// Validasi login dan simpan objek RegisteredUser yang sedang aktif
+  bool login({
+    required String email,
+    required String password,
+    required String role,
+  }) {
+    final cleanEmail = email.trim();
+    final cleanPass = password.trim();
+
+    if (cleanEmail.isEmpty || cleanPass.isEmpty) {
+      _errorMessage = role == 'resto'
+          ? 'Harap isi email restoran dan kata sandi.'
+          : 'Harap isi email dan kata sandi.';
+      notifyListeners();
+      return false;
+    }
+
+    final isAuthValid = RebiteAuthSession.validateLogin(
+      cleanEmail,
+      cleanPass,
+      role: role,
+    );
+
+    if (!isAuthValid) {
+      final defaultHint = role == 'resto'
+          ? '${RebiteAuthSession.defaultRestoEmail} / ${RebiteAuthSession.defaultRestoPassword}'
+          : '${RebiteAuthSession.defaultClaimerEmail} / ${RebiteAuthSession.defaultClaimerPassword}';
+      _errorMessage = 'Email atau kata sandi salah!\nGunakan: $defaultHint';
+      notifyListeners();
+      return false;
+    }
+
+    // Ambil RegisteredUser dari SessionStorage & sinkronkan ke list lokal
+    final stored = RebiteAuthSession.getUser(cleanEmail);
+    final user = stored ??
+        RegisteredUser(
+          name: role == 'resto' ? 'Mitra Restoran' : 'Claimer ReBite',
+          email: cleanEmail,
+          password: cleanPass,
+          role: role,
+        );
+
+    final existingIdx = _people.indexWhere(
+      (p) => p.email.toLowerCase() == cleanEmail.toLowerCase(),
+    );
+    if (existingIdx != -1) {
+      _currentPerson = _people[existingIdx];
+    } else {
+      _people.add(user);
+      _currentPerson = user;
+    }
+
+    _errorMessage = null;
+    notifyListeners();
+    return true;
+  }
+
+  /// Mendaftarkan objek RegisteredUser baru ke `List<RegisteredUser>` & SessionStorage
+  bool registerPerson(RegisteredUser user) {
+    if (RebiteAuthSession.isEmailRegistered(user.email)) {
+      _errorMessage = 'Email ${user.email} sudah terdaftar dalam sesi ini!';
+      notifyListeners();
+      return false;
+    }
+
+    RebiteAuthSession.registerUser(user);
+    _people.add(user);
+    _currentPerson = user;
+    _errorMessage = null;
+    notifyListeners();
+    return true;
+  }
+
+  void logout() {
+    _currentPerson = null;
+    _errorMessage = null;
+    notifyListeners();
   }
 }
