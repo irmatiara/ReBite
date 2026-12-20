@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -7,6 +8,7 @@ import 'rebite_onboarding.dart';
 import 'rebite_restaurant_dashboard.dart';
 import 'rebite_restaurant_profile.dart';
 import 'form_post_surplus.dart';
+import 'restaurant_sidejob.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,17 +20,80 @@ void main() async {
 class RebiteApp extends StatelessWidget {
   const RebiteApp({super.key});
 
+  // Kembali ke Dashboard Restoran.
+  void _goDashboard(BuildContext context) {
+    Navigator.popUntil(
+      context,
+      ModalRoute.withName('/restaurant-dashboard'),
+    );
+  }
+
+  // Membuka Post Surplus dari Dashboard.
+  void _openPostSurplus(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FormPostSurplus(
+          onDashboard: () => _goDashboard(context),
+          onSidejob: () => _openSidejobFromForm(context),
+        ),
+      ),
+    );
+  }
+
+  // Membuka Sidejob dari Post Surplus.
+  void _openSidejobFromForm(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RestaurantSidejobPage(
+          onDashboard: () => _goDashboard(context),
+
+          // Kembali ke halaman Post Surplus sebelumnya.
+          onPostSurplus: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
+    );
+  }
+
+  // Membuka Sidejob langsung dari Dashboard.
+  void _openSidejobFromDashboard(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RestaurantSidejobPage(
+          onDashboard: () => _goDashboard(context),
+
+          // Membuka Post Surplus dari Sidejob.
+          onPostSurplus: () {
+            _openPostSurplusFromSidejob(context);
+          },
+        ),
+      ),
+    );
+  }
+
+  // Membuka Post Surplus dari Sidejob.
+  void _openPostSurplusFromSidejob(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FormPostSurplus(
+          onDashboard: () => _goDashboard(context),
+
+          // Kembali ke Sidejob sebelumnya.
+          onSidejob: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final lockedRoute = RebiteRouteTracker.getLockedRoute();
-
-    final initial =
-        (lockedRoute != null &&
-                lockedRoute.isNotEmpty &&
-                lockedRoute != '/')
-            ? lockedRoute
-            : AppRoutes.onboarding;
-
     return MaterialApp(
       title: 'ReBite — Food Rescue Platform',
       debugShowCheckedModeBanner: false,
@@ -48,29 +113,29 @@ class RebiteApp extends StatelessWidget {
         '/restaurant-dashboard': (context) =>
             RebiteRestaurantDashboard(
               onPostSurplus: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const FormPostSurplus(),
-                  ),
-                );
+                _openPostSurplus(context);
               },
+
               onOpenProfile: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) =>
+                    builder: (_) =>
                         const RebiteRestaurantProfile(),
                   ),
                 );
+              },
+
+              onOpenSidejob: () {
+                _openSidejobFromDashboard(context);
               },
             ),
       },
 
       home: const RebiteOnboarding(),
 
-      initialRoute: initial,
       onGenerateRoute: onGenerateAppRoute,
+
       navigatorObservers: [
         RebiteRouteObserver(),
       ],

@@ -15,7 +15,14 @@ const Color _red = Color(0xFFDC2626);
 /// Halaman form Post Surplus Makanan.
 /// Data hanya disimulasikan di sisi front-end, belum disimpan ke backend.
 class FormPostSurplus extends StatefulWidget {
-  const FormPostSurplus({super.key});
+  final VoidCallback? onDashboard;
+  final VoidCallback? onSidejob;
+
+  const FormPostSurplus({
+    super.key,
+    this.onDashboard,
+    this.onSidejob,
+  });
 
   @override
   State<FormPostSurplus> createState() => _FormPostSurplusState();
@@ -196,9 +203,14 @@ class _FormPostSurplusState extends State<FormPostSurplus> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.pop(dialogContext);
-                      Navigator.pop(context);
-                    },
+  Navigator.pop(dialogContext);
+
+  if (widget.onDashboard != null) {
+    widget.onDashboard!();
+  } else {
+    Navigator.maybePop(context);
+  }
+},
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _brunswick,
                       foregroundColor: _vanilla,
@@ -787,24 +799,28 @@ class _FormPostSurplusState extends State<FormPostSurplus> {
   }
 
   void _bottomNavTap(int index) {
-    if (index == 0) {
+  if (index == 0) {
+    if (widget.onDashboard != null) {
+      widget.onDashboard!();
+    } else {
       Navigator.maybePop(context);
-    } else if (index != 1) {
-      final feature = index == 2
-          ? 'Sidejob'
-          : index == 3
-              ? 'Riwayat'
-              : 'Profil';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Halaman $feature belum dihubungkan.'),
-          backgroundColor: _brunswick,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
     }
-  }
+  } else if (index == 2) {
+    if (widget.onSidejob != null) {
+      widget.onSidejob!();
+    }
+  } else if (index == 3 || index == 4) {
+    final feature = index == 3 ? 'Riwayat' : 'Profil';
 
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Halaman $feature belum dihubungkan.'),
+        backgroundColor: _brunswick,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+}
   Widget _bottomNavigation() {
     return Container(
       height: 64,
