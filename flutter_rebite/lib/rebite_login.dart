@@ -247,7 +247,7 @@ class _RebiteLoginFormViewState extends State<RebiteLoginFormView> {
 
       Future.delayed(const Duration(milliseconds: 250), () {
         if (!mounted) return;
-        RebiteRouteTracker.push(
+        RebiteRouteTracker.pushReplacement(
           context,
           const RebitePartnerLoginPage(),
           routeName: AppRoutes.partnerLogin,

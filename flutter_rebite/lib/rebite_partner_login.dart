@@ -154,6 +154,7 @@ class _PartnerLoginFormViewState extends State<PartnerLoginFormView> {
   String _selectedRole    = 'resto'; // 'resto' (Mitra Restoran) | 'claimer'
   bool   _obscurePassword = true;
   bool   _rememberMe      = true;
+  bool   _isNavigating    = false;
   String? _errorMessage;
 
   @override
@@ -223,6 +224,8 @@ class _PartnerLoginFormViewState extends State<PartnerLoginFormView> {
 
   // Logika Autentikasi Login Mitra Restoran
   void _handleLogin() {
+    if (_isNavigating) return;
+
     final email    = _emailController.text.trim();
     final password = _passwordController.text.trim();
 
@@ -239,19 +242,21 @@ class _PartnerLoginFormViewState extends State<PartnerLoginFormView> {
     if (isAuthValid) {
       setState(() {
         _errorMessage = null;
+        _isNavigating = true;
       });
 
+      FocusScope.of(context).unfocus();
       _showCustomToast(
         context,
         'Berhasil masuk ke Dashboard Mitra Restoran ($email)',
       );
 
-      // 6. Navigasi Menggunakan Navigator.push() ke Halaman Dashboard Mitra Restoran
+      // Replace the login route so Back cannot return to an authenticated form.
       Future.delayed(const Duration(milliseconds: 600), () {
         if (!mounted) return;
-        Navigator.push(
+        RebiteRouteTracker.pushReplacement(
           context,
-          RebiteRouteTracker.createPageRoute(const RebiteRestaurantDashboard()),
+          const RebiteRestaurantDashboard(),
         );
       });
     } else {
@@ -478,7 +483,7 @@ class _PartnerLoginFormViewState extends State<PartnerLoginFormView> {
 
               // Tombol Submit Utama (.btn-submit)
               ElevatedButton(
-                onPressed: _handleLogin,
+                onPressed: _isNavigating ? null : _handleLogin,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _kBrunswick,
                   foregroundColor: _kVanilla,
