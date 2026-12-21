@@ -72,10 +72,13 @@ class SignupFormProvider extends ChangeNotifier {
     'Pakan Ternak',
   ];
 
-  String _selectedCategory = restoCategories.first; // State String (DropdownMenu)
+  String _selectedCategory =
+      restoCategories.first; // State String (DropdownMenu)
   String _serviceFocus = 'food_rescue'; // State String (Radio)
   int _dailyQuota = 5; // State int (Slider)
-  final List<String> _selectedInterests = ['Karbo & Lauk']; // State List (FilterChip)
+  final List<String> _selectedInterests = [
+    'Karbo & Lauk',
+  ]; // State List (FilterChip)
   DateTime? _selectedDate; // State DatePicker
   TimeOfDay? _preferredTime; // State TimePicker
   bool _acceptTerms = false; // State bool (Checkbox)
@@ -364,10 +367,7 @@ class _RebitePartnerClaimerSignupPageState
                           : null,
                     ),
                     AppSpacing.verticalMd,
-                    Text(
-                      'KATEGORI USAHA',
-                      style: AppTypography.labelUppercase,
-                    ),
+                    Text('KATEGORI USAHA', style: AppTypography.labelUppercase),
                     AppSpacing.verticalXs,
                     // Material 3 DropdownMenu untuk pilihan kategori usaha
                     LayoutBuilder(
@@ -398,7 +398,8 @@ class _RebitePartnerClaimerSignupPageState
                               ),
                             ),
                           ),
-                          dropdownMenuEntries: SignupFormProvider.restoCategories
+                          dropdownMenuEntries: SignupFormProvider
+                              .restoCategories
                               .map(
                                 (cat) => DropdownMenuEntry<String>(
                                   value: cat,
@@ -408,9 +409,9 @@ class _RebitePartnerClaimerSignupPageState
                               .toList(),
                           onSelected: (value) {
                             if (value != null) {
-                              context
-                                  .read<SignupFormProvider>()
-                                  .setCategory(value);
+                              context.read<SignupFormProvider>().setCategory(
+                                value,
+                              );
                             }
                           },
                         );
@@ -431,16 +432,18 @@ class _RebitePartnerClaimerSignupPageState
 
                   // ── KOLOM BERSAMA (Email & Password) ──
                   RebiteFormField(
-                    label: 'Email Akun',
-                    hintText: 'email@rebite.id',
+                    label: 'Email / Akun',
+                    hintText: 'nama@gmail.com',
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: Icons.mail_outline_rounded,
                     validator: (value) {
-                      final v = value?.trim() ?? '';
-                      if (v.isEmpty) return 'Email wajib diisi';
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                          .hasMatch(v)) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Email wajib diisi';
+                      }
+
+                      if (!RegExp(r'^[\w\.-]+@([\w-]+\.)+[\w-]{2,}$')
+                          .hasMatch(value.trim())) {
                         return 'Format email tidak valid';
                       }
                       return null;

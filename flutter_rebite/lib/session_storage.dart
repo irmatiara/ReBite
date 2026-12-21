@@ -163,10 +163,10 @@ class SessionStorage {
 /// Helper Otentikasi Berbasis SessionStorage
 class RebiteAuthSession {
   // Akun Default
-  static const String defaultClaimerEmail = 'admin@rebite.com';
+  static const String defaultClaimerEmail = 'admin@gmail.com';
   static const String defaultClaimerPassword = '12345678';
 
-  static const String defaultRestoEmail = 'adminResto@rebite.com';
+  static const String defaultRestoEmail = 'adminResto@gmail.com';
   static const String defaultRestoPassword = '12345678';
 
   static const String _usersListKey = 'rebite_registered_users_list';

@@ -78,9 +78,7 @@ class _RebitePartnerLoginPageState extends State<RebitePartnerLoginPage> {
         if (!mounted) return;
         Navigator.push(
           context,
-          RebiteRouteTracker.createPageRoute(
-            const RebiteRestaurantDashboard(),
-          ),
+          RebiteRouteTracker.createPageRoute(const RebiteRestaurantDashboard()),
         );
       });
     } else {
@@ -151,8 +149,7 @@ class _RebitePartnerLoginPageState extends State<RebitePartnerLoginPage> {
                   AppSpacing.verticalLg,
                   // Info box statis sesuai rebite_loginResto.html
                   const RebiteInfoBanner(
-                    message:
-                        'Kelola batasan kuota claim, jadwal pembagian makanan, post donasi homeless dengan sidejob pickup, atau distribusikan pakan ternak.',
+                    message: 'Kelola batasan kuota claim, jadwal pembagian makanan, post donasi homeless dengan sidejob pickup, atau distribusikan pakan ternak.',
                   ),
                   AppSpacing.verticalLg,
                   if (auth.errorMessage != null)
@@ -181,14 +178,20 @@ class _RebitePartnerLoginPageState extends State<RebitePartnerLoginPage> {
                   ),
                   RebiteFormField(
                     label: 'Email Restoran / ID Mitra',
-                    hintText: 'restoran@rebite.id atau ID-MITRA',
+                    hintText: 'nama@gmail.com',
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: Icons.mail_outline_rounded,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Email restoran wajib diisi';
+                        return 'Email restoran / ID mitra wajib diisi';
                       }
+
+                      if (!RegExp(r'^[\w\.-]+@([\w-]+\.)+[\w-]{2,}$')
+                          .hasMatch(value.trim())) {
+                        return 'Format email tidak valid';
+                      }
+
                       return null;
                     },
                   ),
@@ -300,23 +303,19 @@ class _PartnerFeatureCarouselState extends State<PartnerFeatureCarousel> {
   static const List<Map<String, dynamic>> _features = [
     {
       'icon': Icons.tune_rounded,
-      'desc':
-          'Kelola batasan kuota claim surplus dan atur jadwal pembagian makanan secara fleksibel.',
+      'desc': 'Kelola batasan kuota claim surplus dan atur jadwal pembagian makanan secara fleksibel.',
     },
     {
       'icon': Icons.delivery_dining_rounded,
-      'desc':
-          'Post donasi makanan homeless dengan penjemputan oleh relawan sidejob kurir terverifikasi.',
+      'desc': 'Post donasi makanan homeless dengan penjemputan oleh relawan sidejob kurir terverifikasi.',
     },
     {
       'icon': Icons.pets_rounded,
-      'desc':
-          'Salurkan sisa bahan organik ramah lingkungan tanpa terbuang sia-sia ke tempat pembuangan.',
+      'desc': 'Salurkan sisa bahan organik ramah lingkungan tanpa terbuang sia-sia ke tempat pembuangan.',
     },
     {
       'icon': Icons.analytics_outlined,
-      'desc':
-          'Pantau analitik pengurangan jejak karbon, tonase sampah terselamatkan, dan nilai CSR resto.',
+      'desc': 'Pantau analitik pengurangan jejak karbon, tonase sampah terselamatkan, dan nilai CSR resto.',
     },
   ];
 

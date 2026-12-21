@@ -166,7 +166,7 @@ class _RebiteLoginPageState extends State<RebiteLoginPage> {
                   ),
                   RebiteFormField(
                     label: 'Email / Username',
-                    hintText: 'nama@email.com',
+                    hintText: 'nama@gmail.com',
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: Icons.mail_outline_rounded,
@@ -174,6 +174,12 @@ class _RebiteLoginPageState extends State<RebiteLoginPage> {
                       if (value == null || value.trim().isEmpty) {
                         return 'Email wajib diisi';
                       }
+
+                      if (!RegExp(r'^[\w\.-]+@([\w-]+\.)+[\w-]{2,}$')
+                          .hasMatch(value.trim())) {
+                        return 'Format email tidak valid';
+                      }
+
                       return null;
                     },
                   ),
@@ -296,7 +302,9 @@ void showRebiteSnackBar(
       content: Row(
         children: [
           Icon(
-            isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+            isError
+                ? Icons.error_outline_rounded
+                : Icons.check_circle_outline_rounded,
             color: isError ? AppColors.white : AppColors.tangerine,
             size: 18,
           ),
@@ -637,7 +645,10 @@ class RebiteAuthNavigationBar extends StatelessWidget {
       destinations: const [
         NavigationDestination(
           icon: Icon(Icons.auto_awesome_outlined),
-          selectedIcon: Icon(Icons.auto_awesome_rounded, color: AppColors.brunswick),
+          selectedIcon: Icon(
+            Icons.auto_awesome_rounded,
+            color: AppColors.brunswick,
+          ),
           label: 'Panduan',
         ),
         NavigationDestination(
@@ -647,12 +658,18 @@ class RebiteAuthNavigationBar extends StatelessWidget {
         ),
         NavigationDestination(
           icon: Icon(Icons.storefront_outlined),
-          selectedIcon: Icon(Icons.storefront_rounded, color: AppColors.brunswick),
+          selectedIcon: Icon(
+            Icons.storefront_rounded,
+            color: AppColors.brunswick,
+          ),
           label: 'Mitra',
         ),
         NavigationDestination(
           icon: Icon(Icons.person_add_outlined),
-          selectedIcon: Icon(Icons.person_add_rounded, color: AppColors.brunswick),
+          selectedIcon: Icon(
+            Icons.person_add_rounded,
+            color: AppColors.brunswick,
+          ),
           label: 'Daftar',
         ),
       ],
@@ -667,11 +684,7 @@ class RebiteBrandAvatar extends StatelessWidget {
   final double radius;
   final VoidCallback? onTap;
 
-  const RebiteBrandAvatar({
-    super.key,
-    this.radius = 40,
-    this.onTap,
-  });
+  const RebiteBrandAvatar({super.key, this.radius = 40, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -882,11 +895,7 @@ class RebiteRoleSegmentedButton extends StatelessWidget {
         ButtonSegment<String>(
           value: 'resto',
           icon: const Icon(Icons.storefront_rounded, size: 17),
-          label: Text(
-            restoLabel,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          label: Text(restoLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ],
       selected: {selectedRole},
@@ -976,19 +985,31 @@ class RebiteFormField extends StatelessWidget {
             contentPadding: AppSpacing.paddingInput,
             border: OutlineInputBorder(
               borderRadius: AppRadius.radiusMd,
-              borderSide: const BorderSide(color: AppColors.borderAlt, width: 1.8),
+              borderSide: const BorderSide(
+                color: AppColors.borderAlt,
+                width: 1.8,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: AppRadius.radiusMd,
-              borderSide: const BorderSide(color: AppColors.borderAlt, width: 1.8),
+              borderSide: const BorderSide(
+                color: AppColors.borderAlt,
+                width: 1.8,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: AppRadius.radiusMd,
-              borderSide: const BorderSide(color: AppColors.borderFocus, width: 2),
+              borderSide: const BorderSide(
+                color: AppColors.borderFocus,
+                width: 2,
+              ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: AppRadius.radiusMd,
-              borderSide: const BorderSide(color: AppColors.errorIcon, width: 1.6),
+              borderSide: const BorderSide(
+                color: AppColors.errorIcon,
+                width: 1.6,
+              ),
             ),
           ),
         ),
@@ -1296,7 +1317,10 @@ class _RegisteredPeopleSheetContentState
                             color: AppColors.brunswick,
                           ),
                         ),
-                        title: Text(person.name, style: AppTypography.bodyLarge),
+                        title: Text(
+                          person.name,
+                          style: AppTypography.bodyLarge,
+                        ),
                         subtitle: Text(
                           person.email,
                           style: AppTypography.caption,
