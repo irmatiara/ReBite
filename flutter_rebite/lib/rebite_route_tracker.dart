@@ -15,7 +15,11 @@ import 'rebite_claimer_dashboard_map.dart';
 import 'rebite_restaurant_dashboard.dart';
 import 'claim_history.dart';
 import 'food_detail.dart';
+import 'help_center.dart';
 import 'rebite_claimer_profile.dart';
+import 'restaurant_history.dart';
+import 'restaurant_profile.dart';
+import 'restaurant_sidejob.dart';
 import 'sidejob_missions.dart';
 import 'sidejob_register.dart';
 
@@ -30,6 +34,10 @@ class AppRoutes {
   static const String restaurantDashboard = '/restaurant-dashboard';
   static const String claimHistory = '/claim-history';
   static const String foodDetail = '/food-detail';
+  static const String helpCenter = '/help-center';
+  static const String restaurantSidejob = '/restaurant-sidejob';
+  static const String restaurantHistory = '/restaurant-history';
+  static const String restaurantProfile = '/restaurant-profile';
   static const String claimerProfile = '/claimer-profile';
   static const String sidejobMissions = '/sidejob-missions';
   static const String sidejobRegister = '/sidejob-register';
@@ -85,6 +93,10 @@ class RebiteRouteTracker {
     if (page is RebiteRestaurantDashboard) return AppRoutes.restaurantDashboard;
     if (page is ClaimHistory) return AppRoutes.claimHistory;
     if (page is FoodDetail) return AppRoutes.foodDetail;
+    if (page is HelpCenter) return AppRoutes.helpCenter;
+    if (page is RestaurantSidejobPage) return AppRoutes.restaurantSidejob;
+    if (page is RestaurantHistoryPage) return AppRoutes.restaurantHistory;
+    if (page is RestaurantProfilePage) return AppRoutes.restaurantProfile;
     if (page is RebiteClaimerProfile) return AppRoutes.claimerProfile;
     if (page is SidejobMissions) return AppRoutes.sidejobMissions;
     if (page is SidejobRegister) return AppRoutes.sidejobRegister;
@@ -228,6 +240,18 @@ Route<dynamic>? onGenerateAppRoute(RouteSettings settings) {
         foodId = int.tryParse(args['id'].toString());
       }
       page = FoodDetail(id: foodId);
+      break;
+    case AppRoutes.helpCenter:
+      page = const HelpCenter();
+      break;
+    case AppRoutes.restaurantSidejob:
+      page = const RestaurantSidejobPage();
+      break;
+    case AppRoutes.restaurantHistory:
+      page = const RestaurantHistoryPage();
+      break;
+    case AppRoutes.restaurantProfile:
+      page = const RestaurantProfilePage();
       break;
     case AppRoutes.claimerProfile:
       page = const RebiteClaimerProfile();

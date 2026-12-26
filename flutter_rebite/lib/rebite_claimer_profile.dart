@@ -5,6 +5,7 @@ import 'session_storage.dart';
 import 'package:flutter/material.dart';
 
 import 'claim_history.dart';
+import 'help_center.dart';
 import 'rebite_claimer_dashboard_map.dart';
 import 'sidejob_missions.dart';
 import 'sidejob_register.dart';
@@ -337,12 +338,8 @@ class RebiteClaimerProfile extends StatelessWidget {
                               _ProfileMenuItem(
                                 icon: Icons.help_outline,
                                 title: 'Pusat Bantuan',
-                                onTap: () => _showInfoDialog(
-                                  context,
-                                  'Pusat Bantuan',
-                                  'Halaman pusat bantuan sedang '
-                                      'disiapkan.',
-                                ),
+                                onTap: () =>
+                                    _openPage(context, const HelpCenter()),
                               ),
                               _ProfileMenuItem(
                                 icon: Icons.logout,

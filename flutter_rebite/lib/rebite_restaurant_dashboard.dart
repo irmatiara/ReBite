@@ -2,6 +2,11 @@ import 'app_theme.dart';
 
 import 'package:flutter/material.dart';
 
+import 'rebite_route_tracker.dart';
+import 'restaurant_history.dart';
+import 'restaurant_profile.dart';
+import 'restaurant_sidejob.dart';
+
 // ============================================================
 // WARNA REBITE
 // ============================================================
@@ -22,6 +27,18 @@ const Color _rRed = AppColors.red;
 // DASHBOARD RESTO
 // ============================================================
 
+class _NewSurplusPost {
+  _NewSurplusPost({
+    required this.title,
+    required this.quantity,
+    required this.pickupTime,
+  });
+
+  final String title;
+  int quantity;
+  final String pickupTime;
+}
+
 class RebiteRestaurantDashboard extends StatefulWidget {
   const RebiteRestaurantDashboard({
     super.key,
@@ -31,7 +48,7 @@ class RebiteRestaurantDashboard extends StatefulWidget {
     this.onOpenHistory,
   });
 
-  // Callback untuk halaman yang akan dihubungkan nanti.
+  // Optional callbacks let a parent override the default dashboard actions.
   final VoidCallback? onPostSurplus;
   final VoidCallback? onOpenProfile;
   final VoidCallback? onOpenSidejob;
@@ -47,6 +64,10 @@ class _RebiteRestaurantDashboardState
   bool _isStoreOpen = true;
   bool _isFirstPostClosed = false;
   bool _isPetPostCompleted = false;
+  int _claimedPortions = 12;
+  int _firstPostQuota = 15;
+  int _petPostStock = 15;
+  final List<_NewSurplusPost> _newPosts = [];
 
   final TextEditingController _codeController = TextEditingController();
 
@@ -70,19 +91,200 @@ class _RebiteRestaurantDashboardState
     );
   }
 
-  void _openFeature(VoidCallback? action, String featureName) {
-    if (action != null) {
-      action();
-    } else {
-      _showMessage(
-        'Halaman $featureName belum dihubungkan. '
-        'Nanti kita sambungkan melalui main.dart.',
-      );
+  Future<void> _openPostSurplus() async {
+    if (widget.onPostSurplus != null) {
+      widget.onPostSurplus!();
+      return;
     }
+
+    final formKey = GlobalKey<FormState>();
+    var title = '';
+    var quantityText = '';
+    var pickupTime = 'Hari ini';
+
+    final post = await showDialog<_NewSurplusPost>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Post Surplus Baru'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: title,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Nama makanan'),
+                onSaved: (value) => title = value?.trim() ?? '',
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Nama makanan wajib diisi.'
+                    : null,
+              ),
+              TextFormField(
+                initialValue: quantityText,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Jumlah porsi'),
+                onSaved: (value) => quantityText = value?.trim() ?? '',
+                validator: (value) {
+                  final quantity = int.tryParse(value?.trim() ?? '');
+                  return quantity == null || quantity <= 0
+                      ? 'Masukkan jumlah porsi lebih dari 0.'
+                      : null;
+                },
+              ),
+              TextFormField(
+                initialValue: pickupTime,
+                decoration: const InputDecoration(
+                  labelText: 'Waktu pengambilan',
+                ),
+                onSaved: (value) => pickupTime = value?.trim() ?? '',
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Waktu pengambilan wajib diisi.'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final form = formKey.currentState!;
+              if (!form.validate()) return;
+              form.save();
+              Navigator.pop(
+                dialogContext,
+                _NewSurplusPost(
+                  title: title,
+                  quantity: int.parse(quantityText),
+                  pickupTime: pickupTime,
+                ),
+              );
+            },
+            child: const Text('Posting'),
+          ),
+        ],
+      ),
+    );
+
+    if (post == null || !mounted) return;
+    setState(() => _newPosts.add(post));
+    _showMessage('Posting surplus berhasil ditambahkan.');
   }
 
-  void _openPostSurplus() {
-    _openFeature(widget.onPostSurplus, 'Post Surplus');
+  Future<int?> _askForQuantity({
+    required String title,
+    required String label,
+    required int initialValue,
+    required int minimum,
+    required String validationMessage,
+  }) async {
+    final formKey = GlobalKey<FormState>();
+    var quantity = initialValue;
+    return showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            initialValue: initialValue.toString(),
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: label),
+            onSaved: (value) => quantity = int.parse(value!.trim()),
+            validator: (value) {
+              final parsed = int.tryParse(value?.trim() ?? '');
+              return parsed == null || parsed < minimum
+                  ? validationMessage
+                  : null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final form = formKey.currentState!;
+              if (!form.validate()) return;
+              form.save();
+              Navigator.pop(dialogContext, quantity);
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editFirstPostQuota() async {
+    final quantity = await _askForQuantity(
+      title: 'Edit Kuota Surplus',
+      label: 'Total kuota porsi',
+      initialValue: _firstPostQuota,
+      minimum: _claimedPortions,
+      validationMessage:
+          'Kuota tidak boleh kurang dari $_claimedPortions porsi yang sudah diklaim.',
+    );
+    if (quantity == null || !mounted) return;
+    setState(() => _firstPostQuota = quantity);
+    _showMessage('Kuota postingan diperbarui menjadi $quantity porsi.');
+  }
+
+  Future<void> _updatePetPostStock() async {
+    final quantity = await _askForQuantity(
+      title: 'Update Stok',
+      label: 'Stok sayuran (kg)',
+      initialValue: _petPostStock,
+      minimum: 0,
+      validationMessage: 'Masukkan stok 0 kg atau lebih.',
+    );
+    if (quantity == null || !mounted) return;
+    setState(() => _petPostStock = quantity);
+    _showMessage('Stok pakan ternak diperbarui menjadi $quantity kg.');
+  }
+
+  Future<void> _editNewPost(_NewSurplusPost post) async {
+    final quantity = await _askForQuantity(
+      title: 'Edit Kuota Surplus',
+      label: 'Jumlah porsi',
+      initialValue: post.quantity,
+      minimum: 1,
+      validationMessage: 'Jumlah porsi harus lebih dari 0.',
+    );
+    if (quantity == null || !mounted) return;
+    setState(() => post.quantity = quantity);
+    _showMessage('Kuota postingan diperbarui menjadi $quantity porsi.');
+  }
+
+  void _openSidejob() {
+    if (widget.onOpenSidejob != null) {
+      widget.onOpenSidejob!();
+      return;
+    }
+    RebiteRouteTracker.push(context, const RestaurantSidejobPage());
+  }
+
+  void _openHistory() {
+    if (widget.onOpenHistory != null) {
+      widget.onOpenHistory!();
+      return;
+    }
+    RebiteRouteTracker.push(context, const RestaurantHistoryPage());
+  }
+
+  void _openProfile() {
+    if (widget.onOpenProfile != null) {
+      widget.onOpenProfile!();
+      return;
+    }
+    RebiteRouteTracker.push(context, const RestaurantProfilePage());
   }
 
   // ==========================================================
@@ -313,7 +515,7 @@ class _RebiteRestaurantDashboardState
           Expanded(
             child: InkWell(
               onTap: () {
-                _openFeature(widget.onOpenProfile, 'Profil Restoran');
+                _openProfile();
               },
               borderRadius: BorderRadius.circular(12),
               child: Row(
@@ -543,9 +745,9 @@ class _RebiteRestaurantDashboardState
             color: _rVanilla,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Text(
-            '3 Post Aktif',
-            style: TextStyle(
+          child: Text(
+            '${3 + _newPosts.length} Post Aktif',
+            style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
               color: _rBrunswick,
@@ -589,7 +791,7 @@ class _RebiteRestaurantDashboardState
         _PostActionButton(
           label: 'Edit Kuota',
           primary: false,
-          onTap: _openPostSurplus,
+          onTap: _editFirstPostQuota,
         ),
         _PostActionButton(
           label: _isFirstPostClosed ? 'Buka Post' : 'Tutup Post',
@@ -609,12 +811,12 @@ class _RebiteRestaurantDashboardState
       ),
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
-              Expanded(
+              const Expanded(
                 child: Text(
                   'Status Klaim Kuota',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     color: _rDarkBrown,
@@ -622,7 +824,7 @@ class _RebiteRestaurantDashboardState
                 ),
               ),
               Text(
-                '12 / 15 Porsi Terklaim',
+                '$_claimedPortions / $_firstPostQuota Porsi Terklaim',
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
@@ -634,8 +836,12 @@ class _RebiteRestaurantDashboardState
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: const LinearProgressIndicator(
-              value: 0.8,
+            child: LinearProgressIndicator(
+              value: _firstPostQuota == 0
+                  ? 0
+                  : (_claimedPortions / _firstPostQuota)
+                      .clamp(0.0, 1.0)
+                      .toDouble(),
               minHeight: 7,
               backgroundColor: _rBorder,
               color: _rBrunswick,
@@ -731,9 +937,7 @@ class _RebiteRestaurantDashboardState
         _PostActionButton(
           label: 'Detail Misi',
           primary: true,
-          onTap: () {
-            _openFeature(widget.onOpenSidejob, 'Sidejob');
-          },
+          onTap: _openSidejob,
         ),
       ],
     );
@@ -764,7 +968,7 @@ class _RebiteRestaurantDashboardState
             child: Text(
               _isPetPostCompleted
                   ? 'Status: Postingan selesai.'
-                  : 'Stok Tersedia: 15 Kg '
+                  : 'Stok Tersedia: $_petPostStock Kg '
                       '(Diambil Peternak Langsung)',
               style: const TextStyle(
                 fontSize: 11,
@@ -779,12 +983,56 @@ class _RebiteRestaurantDashboardState
         _PostActionButton(
           label: 'Update Stok',
           primary: false,
-          onTap: _openPostSurplus,
+          onTap: _updatePetPostStock,
         ),
         _PostActionButton(
           label: _isPetPostCompleted ? 'Aktifkan' : 'Selesai',
           primary: true,
           onTap: _togglePetPost,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNewSurplusCard(_NewSurplusPost post) {
+    return _RestaurantPostCard(
+      tag: 'SURPLUS BARU',
+      tagBackground: _rTangerine.withValues(alpha: 0.12),
+      tagForeground: _rTangerine,
+      tagBorder: _rTangerine.withValues(alpha: 0.3),
+      time: post.pickupTime,
+      title: post.title,
+      details: Row(
+        children: [
+          const Icon(
+            Icons.inventory_2_outlined,
+            size: 16,
+            color: _rTangerine,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Stok tersedia: ${post.quantity} porsi',
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: _rMuted,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        _PostActionButton(
+          label: 'Edit Kuota',
+          primary: false,
+          onTap: () => _editNewPost(post),
+        ),
+        _PostActionButton(
+          label: 'Hapus Post',
+          primary: true,
+          onTap: () {
+            setState(() => _newPosts.remove(post));
+            _showMessage('Postingan surplus dihapus.');
+          },
         ),
       ],
     );
@@ -799,16 +1047,16 @@ class _RebiteRestaurantDashboardState
       case 0:
         break;
       case 1:
-        _openFeature(widget.onPostSurplus, 'Post Surplus');
+        _openPostSurplus();
         break;
       case 2:
-        _openFeature(widget.onOpenSidejob, 'Sidejob');
+        _openSidejob();
         break;
       case 3:
-        _openFeature(widget.onOpenHistory, 'Riwayat');
+        _openHistory();
         break;
       case 4:
-        _openFeature(widget.onOpenProfile, 'Profil Restoran');
+        _openProfile();
         break;
     }
   }
@@ -935,6 +1183,10 @@ class _RebiteRestaurantDashboardState
                             const SizedBox(height: 12),
 
                             _buildThirdPost(),
+                            for (final post in _newPosts) ...[
+                              const SizedBox(height: 12),
+                              _buildNewSurplusCard(post),
+                            ],
                           ],
                         ),
                       ),

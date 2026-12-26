@@ -44,6 +44,7 @@ class _RebitePartnerLoginPageState extends State<RebitePartnerLoginPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  bool _isNavigating = false;
 
   void _fillDefaultAccount() {
     _emailController.text = RebiteAuthSession.defaultRestoEmail;
@@ -60,6 +61,7 @@ class _RebitePartnerLoginPageState extends State<RebitePartnerLoginPage> {
   }
 
   void _handleLogin() {
+    if (_isNavigating) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final auth = context.read<AuthProvider>();
@@ -70,15 +72,19 @@ class _RebitePartnerLoginPageState extends State<RebitePartnerLoginPage> {
     );
 
     if (success) {
+      setState(() {
+        _isNavigating = true;
+      });
+      FocusScope.of(context).unfocus();
       showRebiteSnackBar(
         context,
         'Berhasil masuk ke Dashboard Mitra (${_emailController.text.trim()})',
       );
       Future.delayed(const Duration(milliseconds: 450), () {
         if (!mounted) return;
-        Navigator.push(
+        RebiteRouteTracker.pushReplacement(
           context,
-          RebiteRouteTracker.createPageRoute(const RebiteRestaurantDashboard()),
+          const RebiteRestaurantDashboard(),
         );
       });
     } else {
@@ -97,7 +103,11 @@ class _RebitePartnerLoginPageState extends State<RebitePartnerLoginPage> {
 
     Future.delayed(const Duration(milliseconds: 200), () {
       if (!mounted) return;
-      pushRebitePage(context, const RebiteLoginPage(), AppRoutes.login);
+      RebiteRouteTracker.pushReplacement(
+        context,
+        const RebiteLoginPage(),
+        routeName: AppRoutes.login,
+      );
     });
   }
 

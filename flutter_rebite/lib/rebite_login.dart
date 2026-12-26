@@ -85,10 +85,10 @@ class _RebiteLoginPageState extends State<RebiteLoginPage> {
 
     Future.delayed(const Duration(milliseconds: 200), () {
       if (!mounted) return;
-      pushRebitePage(
+      RebiteRouteTracker.pushReplacement(
         context,
         const RebitePartnerLoginPage(),
-        AppRoutes.partnerLogin,
+        routeName: AppRoutes.partnerLogin,
       );
     });
   }
